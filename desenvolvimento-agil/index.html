@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revisao - Engenharia de Software</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0f0f1a;
+            --bg2: #1a1a2e;
+            --bg3: #16213e;
+            --accent: #6c63ff;
+            --accent2: #e94560;
+            --green: #00c853;
+            --red: #ff1744;
+            --yellow: #ffd600;
+            --text: #e0e0e0;
+            --text2: #a0a0b0;
+            --card: #1e1e36;
+            --card-hover: #2a2a4a;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .bg-animation .circle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.05;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .bg-animation .circle:nth-child(1) {
+            width: 400px; height: 400px;
+            background: var(--accent);
+            top: -100px; left: -100px;
+            animation-delay: 0s;
+        }
+
+        .bg-animation .circle:nth-child(2) {
+            width: 300px; height: 300px;
+            background: var(--accent2);
+            bottom: -50px; right: -50px;
+            animation-delay: -5s;
+        }
+
+        .bg-animation .circle:nth-child(3) {
+            width: 200px; height: 200px;
+            background: var(--green);
+            top: 50%; left: 50%;
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(50px, -50px) scale(1.1); }
+            50% { transform: translate(-30px, 30px) scale(0.9); }
+            75% { transform: translate(40px, 20px) scale(1.05); }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 40px 0 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: var(--text2);
+            font-size: 1.1rem;
+        }
+
+        /* Navigation */
+        .nav {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            border: 2px solid var(--accent);
+            background: transparent;
+            color: var(--accent);
+            border-radius: 50px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: var(--accent);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(108, 99, 255, 0.3);
+        }
+
+        /* Progress bar */
+        .progress-container {
+            background: var(--bg2);
+            border-radius: 20px;
+            height: 12px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--green));
+            border-radius: 20px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-bottom: 10px;
+            color: var(--text2);
+            font-size: 0.9rem;
+        }
+
+        /* Sections */
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(108, 99, 255, 0.1);
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            border-color: rgba(108, 99, 255, 0.3);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .card-number {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .card-title {
+            font-size: 0.85rem;
+            color: var(--accent);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .question-text {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            color: var(--text);
+        }
+
+        /* Options */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 14px 18px;
+            background: var(--bg2);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.25s;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .option:hover {
+            border-color: var(--accent);
+            background: rgba(108, 99, 255, 0.08);
+            transform: translateX(4px);
+        }
+
+        .option.selected {
+            border-color: var(--accent);
+            background: rgba(108, 99, 255, 0.15);
+        }
+
+        .option.correct {
+            border-color: var(--green);
+            background: rgba(0, 200, 83, 0.12);
+        }
+
+        .option.wrong {
+            border-color: var(--red);
+            background: rgba(255, 23, 68, 0.12);
+        }
+
+        .option.disabled {
+            cursor: default;
+            opacity: 0.6;
+        }
+
+        .option.disabled.correct {
+            opacity: 1;
+        }
+
+        .option-letter {
+            background: rgba(255,255,255,0.08);
+            min-width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .option.correct .option-letter {
+            background: var(--green);
+            color: white;
+        }
+
+        .option.wrong .option-letter {
+            background: var(--red);
+            color: white;
+        }
+
+        /* Explanation */
+        .explanation {
+            display: none;
+            margin-top: 16px;
+            padding: 18px;
+            background: rgba(108, 99, 255, 0.08);
+            border-left: 4px solid var(--accent);
+            border-radius: 0 12px 12px 0;
+            line-height: 1.7;
+            font-size: 0.95rem;
+        }
+
+        .explanation.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .explanation strong {
+            color: var(--accent);
+        }
+
+        /* Study Mode Cards */
+        .study-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(108, 99, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .study-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .study-topic {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: white;
+        }
+
+        .study-subtitle {
+            color: var(--text2);
+            margin-bottom: 16px;
+            font-size: 0.95rem;
+        }
+
+        .study-content {
+            display: none;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            line-height: 1.8;
+        }
+
+        .study-content.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .study-content h4 {
+            color: var(--accent);
+            margin: 16px 0 8px;
+            font-size: 1rem;
+        }
+
+        .study-content p, .study-content li {
+            color: var(--text2);
+            font-size: 0.95rem;
+        }
+
+        .study-content ul {
+            padding-left: 20px;
+            margin: 8px 0;
+        }
+
+        .study-content li {
+            margin-bottom: 6px;
+        }
+
+        .study-content .highlight {
+            background: rgba(108, 99, 255, 0.15);
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .study-content .code-example {
+            background: var(--bg);
+            padding: 16px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            margin: 12px 0;
+            overflow-x: auto;
+            border: 1px solid rgba(255,255,255,0.05);
+            white-space: pre-wrap;
+            color: var(--green);
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-right: 6px;
+        }
+
+        .tag-solid { background: rgba(108, 99, 255, 0.2); color: var(--accent); }
+        .tag-agile { background: rgba(0, 200, 83, 0.2); color: var(--green); }
+        .tag-clean { background: rgba(255, 214, 0, 0.2); color: var(--yellow); }
+        .tag-tdd { background: rgba(233, 69, 96, 0.2); color: var(--accent2); }
+
+        /* Score */
+        .score-container {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .score-circle {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            font-size: 3rem;
+            font-weight: 900;
+            position: relative;
+        }
+
+        .score-circle::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            padding: 4px;
+            background: linear-gradient(135deg, var(--accent), var(--green));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            color: var(--text2);
+            font-weight: 500;
+        }
+
+        .score-message {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: var(--text2);
+        }
+
+        .btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 50px;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(108, 99, 255, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--accent);
+            color: var(--accent);
+            margin-left: 10px;
+        }
+
+        .btn-outline:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* Flashcard */
+        .flashcard-container {
+            perspective: 1000px;
+            margin-bottom: 20px;
+        }
+
+        .flashcard {
+            width: 100%;
+            min-height: 250px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .flashcard-front {
+            background: linear-gradient(135deg, var(--bg3), var(--card));
+            border: 2px solid rgba(108, 99, 255, 0.2);
+        }
+
+        .flashcard-back {
+            background: linear-gradient(135deg, var(--card), var(--bg3));
+            border: 2px solid rgba(0, 200, 83, 0.2);
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-front h3 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: var(--accent);
+        }
+
+        .flashcard-front p {
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        .flashcard-back h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            color: var(--green);
+        }
+
+        .flashcard-back p {
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .flashcard-hint {
+            font-size: 0.8rem;
+            color: var(--text2);
+            margin-top: 16px;
+        }
+
+        .flashcard-nav {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .flashcard-counter {
+            text-align: center;
+            color: var(--text2);
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+        }
+
+        /* Discursive section */
+        .discursive-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(233, 69, 96, 0.2);
+        }
+
+        .discursive-card h3 {
+            color: var(--accent2);
+            margin-bottom: 12px;
+        }
+
+        .discursive-card .question-text {
+            margin-bottom: 16px;
+        }
+
+        .answer-toggle {
+            padding: 10px 20px;
+            background: rgba(233, 69, 96, 0.15);
+            border: 1px solid var(--accent2);
+            color: var(--accent2);
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .answer-toggle:hover {
+            background: var(--accent2);
+            color: white;
+        }
+
+        .discursive-answer {
+            display: none;
+            margin-top: 16px;
+            padding: 20px;
+            background: rgba(233, 69, 96, 0.06);
+            border-radius: 12px;
+            line-height: 1.8;
+        }
+
+        .discursive-answer.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .discursive-answer h4 {
+            color: var(--accent2);
+            margin-bottom: 8px;
+        }
+
+        .discursive-answer p, .discursive-answer li {
+            color: var(--text2);
+        }
+
+        .discursive-answer ul {
+            padding-left: 20px;
+            margin: 8px 0;
+        }
+
+        .discursive-answer li {
+            margin-bottom: 6px;
+        }
+
+        /* Quiz timer */
+        .timer {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 20px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .header h1 { font-size: 1.8rem; }
+            .nav { gap: 6px; }
+            .nav-btn { padding: 10px 16px; font-size: 0.85rem; }
+            .card, .study-card { padding: 20px; }
+            .container { padding: 12px; }
+        }
+
+        /* Stats panel */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(108, 99, 255, 0.1);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent), var(--green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text2);
+            margin-top: 4px;
+        }
+
+        /* Keyboard hint */
+        .keyboard-hint {
+            text-align: center;
+            color: var(--text2);
+            font-size: 0.8rem;
+            margin-top: 8px;
+        }
+
+        kbd {
+            background: var(--bg2);
+            padding: 2px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(255,255,255,0.1);
+            font-family: inherit;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation">
+        <div class="circle"></div>
+        <div class="circle"></div>
+        <div class="circle"></div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>Revisao Tatica</h1>
+            <p>Engenharia de Software - Estudo Completo</p>
+        </div>
+
+        <nav class="nav">
+            <button class="nav-btn active" onclick="showSection('study')">Estudar</button>
+            <button class="nav-btn" onclick="showSection('flashcards')">Flashcards</button>
+            <button class="nav-btn" onclick="showSection('quiz')">Modo Prova</button>
+            <button class="nav-btn" onclick="showSection('discursive')">Discursivas</button>
+        </nav>
+
+        <!-- ============ STUDY SECTION ============ -->
+        <div id="study" class="section active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">Questoes Objetivas</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">2</div>
+                    <div class="stat-label">Questoes Discursivas</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">Temas Principais</div>
+                </div>
+            </div>
+
+            <p style="color: var(--text2); margin-bottom: 20px; text-align: center;">Clique em cada topico para expandir o conteudo</p>
+
+            <!-- Topic 1: Clean Code -->
+            <div class="study-card" onclick="toggleStudy(this)">
+                <div><span class="tag tag-clean">CLEAN CODE</span></div>
+                <div class="study-topic" style="margin-top:10px">Codigo Limpo e Nomeacao</div>
+                <div class="study-subtitle">Minimizacao da complexidade, nomes significativos e legibilidade</div>
+                <div class="study-content">
+                    <h4>Por que manter o codigo simples?</h4>
+                    <p>A principal razao e <span class="highlight">facilitar a verificabilidade, a manutencao e a compreensao</span> do codigo por outros desenvolvedores. Codigo nao e escrito para maquinas - e escrito para humanos que vao le-lo e mante-lo no futuro.</p>
+
+                    <h4>Nomeacao de Variaveis e Funcoes</h4>
+                    <ul>
+                        <li><strong>Regra de ouro:</strong> Nomes devem <span class="highlight">revelar a intencao</span></li>
+                        <li><strong>Bom exemplo:</strong> <code>diasAteVencimento</code> em vez de <code>d</code></li>
+                        <li><strong>Evitar:</strong> nomes genericos como <code>v1</code>, <code>data</code>, <code>temp</code></li>
+                        <li><strong>Evitar:</strong> notacao hungara (<code>strNome</code>) - e considerada obsoleta</li>
+                    </ul>
+
+                    <div class="code-example">// RUIM
+int d; // dias ate o vencimento
+String strN; // nome do cliente
+
+// BOM
+int diasAteVencimento;
+String nomeDoCliente;</div>
+
+                    <h4>Frase-chave para a prova</h4>
+                    <p><em>"Qualquer tolo consegue escrever codigo que um computador entenda. Bons programadores escrevem codigo que <strong>humanos</strong> entendam."</em> - Martin Fowler</p>
+                </div>
+            </div>
+
+            <!-- Topic 2: SOLID -->
+            <div class="study-card" onclick="toggleStudy(this)">
+                <div><span class="tag tag-solid">SOLID</span></div>
+                <div class="study-topic" style="margin-top:10px">Principios SOLID</div>
+                <div class="study-subtitle">SRP, OCP, LSP - os pilares do design orientado a objetos</div>
+                <div class="study-content">
+                    <h4>SRP - Single Responsibility Principle</h4>
+                    <p>Uma classe deve ter <span class="highlight">apenas uma razao para mudar</span>.</p>
+                    <ul>
+                        <li>Violar o SRP cria <strong>"Classes Deus" (God Objects)</strong> - classes que fazem tudo</li>
+                        <li>Aplicar corretamente: <span class="highlight">aumenta a coesao</span>, facilita testes unitarios e isolamento de bugs</li>
+                        <li><strong>Coesao alta = bom</strong> (cada classe faz UMA coisa bem feita)</li>
+                    </ul>
+
+                    <div class="code-example">// VIOLANDO SRP - classe faz tudo
+class Pedido {
+    calcularTotal() { ... }
+    salvarNoBanco() { ... }
+    enviarEmail() { ... }
+    gerarPDF() { ... }
+}
+
+// APLICANDO SRP - cada classe com sua responsabilidade
+class Pedido { calcularTotal() { ... } }
+class PedidoRepository { salvar(pedido) { ... } }
+class NotificacaoService { enviarEmail(pedido) { ... } }
+class RelatorioService { gerarPDF(pedido) { ... } }</div>
+
+                    <h4>OCP - Open/Closed Principle</h4>
+                    <p>Entidades de software devem estar <span class="highlight">abertas para extensao, fechadas para modificacao</span>.</p>
+                    <ul>
+                        <li>A tecnica que viabiliza: <span class="highlight">interfaces e polimorfismo</span></li>
+                        <li><strong>NAO</strong> usar if/else ou switch/case extensivos</li>
+                        <li><strong>NAO</strong> duplicar classes para cada mudanca</li>
+                    </ul>
+
+                    <div class="code-example">// VIOLANDO OCP - precisa modificar para cada novo tipo
+class CalculadoraDesconto {
+    calcular(tipo) {
+        if (tipo == "estudante") return 0.2;
+        if (tipo == "idoso") return 0.3;
+        // cada novo tipo = modificar esta classe!
+    }
+}
+
+// APLICANDO OCP - usa interface/polimorfismo
+interface Desconto { calcular(): number; }
+class DescontoEstudante implements Desconto { calcular() { return 0.2; } }
+class DescontoIdoso implements Desconto { calcular() { return 0.3; } }
+// novo tipo = nova classe, sem alterar as existentes!</div>
+
+                    <h4>Acoplamento vs Coesao</h4>
+                    <ul>
+                        <li><strong>Acoplamento BAIXO = BOM</strong> (classes independentes, faceis de testar)</li>
+                        <li><strong>Coesao ALTA = BOM</strong> (classe focada em uma responsabilidade)</li>
+                        <li>Minimizar acoplamento facilita testes unitarios e antecipacao de mudancas</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Topic 3: Agile -->
+            <div class="study-card" onclick="toggleStudy(this)">
+                <div><span class="tag tag-agile">AGILE</span></div>
+                <div class="study-topic" style="margin-top:10px">Desenvolvimento Agil</div>
+                <div class="study-subtitle">Planejamento adaptativo, XP, Pair Programming e metricas</div>
+                <div class="study-content">
+                    <h4>Agil vs Cascata</h4>
+                    <ul>
+                        <li><strong>Cascata:</strong> fases lineares e rigidas, requisitos definidos no inicio</li>
+                        <li><strong>Agil:</strong> iterativo e incremental, <span class="highlight">planejamento adaptativo</span></li>
+                        <li>Caracteristica exclusiva do agil: <span class="highlight">aceita e incorpora mudancas conforme feedback do cliente</span></li>
+                    </ul>
+
+                    <h4>Pair Programming (Programacao em Par)</h4>
+                    <p>Pratica do XP (Extreme Programming):</p>
+                    <ul>
+                        <li>Objetivo principal: <span class="highlight">melhorar qualidade do codigo atraves de revisao continua</span></li>
+                        <li>Dissemina o <strong>conhecimento tecnico</strong> na equipe</li>
+                        <li><strong>NAO</strong> e para reduzir custos ou aumentar velocidade de digitacao</li>
+                    </ul>
+
+                    <h4>Velocity (Velocidade)</h4>
+                    <ul>
+                        <li>Metrica que mede a <span class="highlight">quantidade de trabalho entregue por iteracao</span></li>
+                        <li>Ajuda na previsibilidade do projeto</li>
+                        <li><strong>Diferencie:</strong></li>
+                        <li>Code Coverage = cobertura de testes</li>
+                        <li>Lead Time = tempo do pedido ate a entrega</li>
+                        <li>Burn-down = grafico de trabalho restante</li>
+                        <li>Velocity = trabalho entregue por sprint</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Topic 4: TDD -->
+            <div class="study-card" onclick="toggleStudy(this)">
+                <div><span class="tag tag-tdd">TDD</span></div>
+                <div class="study-topic" style="margin-top:10px">Test-Driven Development</div>
+                <div class="study-subtitle">O ciclo Red-Green-Refactor e a importancia dos testes</div>
+                <div class="study-content">
+                    <h4>O que e TDD?</h4>
+                    <p>Pratica do XP que <span class="highlight">inverte o fluxo tradicional</span>: escreve-se o <strong>teste ANTES</strong> da funcionalidade.</p>
+
+                    <h4>O Ciclo do TDD</h4>
+                    <ul>
+                        <li><span style="color: var(--red); font-weight: 700;">1. RED (Falha)</span> - Escreve um teste que FALHA (porque a funcionalidade nao existe ainda)</li>
+                        <li><span style="color: var(--green); font-weight: 700;">2. GREEN (Passa)</span> - Escreve o MINIMO de codigo para o teste PASSAR</li>
+                        <li><span style="color: var(--accent); font-weight: 700;">3. REFACTOR (Limpa)</span> - Melhora/limpa o codigo mantendo os testes passando</li>
+                    </ul>
+
+                    <div class="code-example">// PASSO 1 - RED: escreve o teste (vai falhar!)
+test("soma 2 + 3 deve retornar 5", () => {
+    expect(soma(2, 3)).toBe(5);  // ERRO: soma nao existe!
+});
+
+// PASSO 2 - GREEN: escreve o minimo para passar
+function soma(a, b) {
+    return a + b;  // Teste passa!
+}
+
+// PASSO 3 - REFACTOR: melhora se necessario
+// Neste caso simples, ja esta bom.</div>
+
+                    <h4>Memorize a ordem!</h4>
+                    <p style="font-size: 1.3rem; font-weight: 700; text-align: center; margin: 12px 0;">
+                        <span style="color: var(--red);">RED</span> ->
+                        <span style="color: var(--green);">GREEN</span> ->
+                        <span style="color: var(--accent);">REFACTOR</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ FLASHCARDS SECTION ============ -->
+        <div id="flashcards" class="section">
+            <div class="flashcard-counter" id="flashcard-counter">Cartao 1 de 10</div>
+            <div class="flashcard-container">
+                <div class="flashcard" id="flashcard" onclick="flipCard()">
+                    <div class="flashcard-face flashcard-front">
+                        <h3 id="fc-front-title"></h3>
+                        <p id="fc-front-text"></p>
+                        <div class="flashcard-hint">Clique para ver a resposta</div>
+                    </div>
+                    <div class="flashcard-face flashcard-back">
+                        <h3>Resposta</h3>
+                        <p id="fc-back-text"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="flashcard-nav">
+                <button class="btn btn-outline" onclick="prevCard()">Anterior</button>
+                <button class="btn btn-primary" onclick="nextCard()">Proximo</button>
+            </div>
+            <div class="keyboard-hint" style="margin-top:12px">
+                Use <kbd>Espaco</kbd> para virar | <kbd>&larr;</kbd> <kbd>&rarr;</kbd> para navegar
+            </div>
+        </div>
+
+        <!-- ============ QUIZ SECTION ============ -->
+        <div id="quiz" class="section">
+            <div id="quiz-start" style="text-align: center; padding: 40px 0;">
+                <h2 style="margin-bottom: 12px; font-size: 1.8rem;">Modo Prova</h2>
+                <p style="color: var(--text2); margin-bottom: 8px;">8 questoes objetivas - sem ver as respostas!</p>
+                <p style="color: var(--text2); margin-bottom: 24px;">As questoes serao embaralhadas.</p>
+                <div style="margin-bottom: 20px;">
+                    <label style="color: var(--text2); margin-right: 10px;">Tempo:</label>
+                    <select id="timer-select" style="background: var(--bg2); color: var(--text); border: 1px solid var(--accent); border-radius: 8px; padding: 8px 14px; font-family: inherit;">
+                        <option value="0">Sem limite</option>
+                        <option value="300">5 minutos</option>
+                        <option value="600" selected>10 minutos</option>
+                        <option value="900">15 minutos</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="startQuiz()">Iniciar Prova</button>
+            </div>
+
+            <div id="quiz-content" style="display:none;">
+                <div class="timer" id="timer"></div>
+                <div class="progress-text" id="quiz-progress"></div>
+                <div class="progress-container">
+                    <div class="progress-bar" id="quiz-progress-bar"></div>
+                </div>
+                <div id="quiz-questions"></div>
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn btn-primary" id="submit-quiz-btn" onclick="submitQuiz()">Entregar Prova</button>
+                </div>
+            </div>
+
+            <div id="quiz-result" style="display:none;">
+                <div class="score-container">
+                    <div class="score-circle" id="score-circle">
+                        <span id="score-value">0</span>
+                        <span class="score-label">de 8</span>
+                    </div>
+                    <div class="score-message" id="score-message"></div>
+                    <div id="quiz-review"></div>
+                    <div style="margin-top: 24px;">
+                        <button class="btn btn-primary" onclick="startQuiz()">Tentar de Novo</button>
+                        <button class="btn btn-outline" onclick="showSection('study')">Voltar ao Estudo</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ DISCURSIVE SECTION ============ -->
+        <div id="discursive" class="section">
+            <h2 style="text-align: center; margin-bottom: 8px; font-size: 1.5rem;">Questoes Discursivas</h2>
+            <p style="text-align: center; color: var(--text2); margin-bottom: 24px;">Tente responder mentalmente antes de ver a resposta modelo</p>
+
+            <div class="discursive-card">
+                <h3>Questao 1</h3>
+                <div class="question-text">Explique como a <strong>Minimizacao do Acoplamento</strong> entre as classes de um sistema contribui diretamente para a criacao de <strong>testes unitarios eficazes</strong> e para a <strong>Antecipacao de Mudancas</strong>.</div>
+                <button class="answer-toggle" onclick="toggleAnswer(this)">Ver Resposta Modelo</button>
+                <div class="discursive-answer">
+                    <h4>Pontos-chave para sua resposta:</h4>
+                    <ul>
+                        <li><strong>Acoplamento baixo = classes independentes.</strong> Quando uma classe nao depende fortemente de outras, voce pode testa-la isoladamente sem precisar configurar todo o sistema.</li>
+                        <li><strong>Testes unitarios eficazes:</strong> Com baixo acoplamento, e possivel usar mocks/stubs para simular dependencias. O teste foca no comportamento da classe, nao nas suas dependencias.</li>
+                        <li><strong>Antecipacao de Mudancas:</strong> Se as classes sao desacopladas, mudar a implementacao de uma classe nao quebra as outras. Voce pode trocar, por exemplo, o banco de dados sem afetar a logica de negocio.</li>
+                        <li><strong>Exemplo pratico:</strong> Se a classe <code>Pedido</code> depende diretamente de <code>BancoDeDados</code>, qualquer teste precisa de um banco real. Com uma interface <code>RepositorioPedido</code>, voce desacopla e pode testar com um repositorio falso.</li>
+                    </ul>
+                    <p style="margin-top: 12px;"><strong>Palavras-chave para usar:</strong> coesao, acoplamento, interfaces, injecao de dependencia, isolamento, manutenibilidade.</p>
+                </div>
+            </div>
+
+            <div class="discursive-card">
+                <h3>Questao 2</h3>
+                <div class="question-text">Escolha um dos Principios SOLID (<strong>SRP, OCP ou LSP</strong>) e descreva um cenario pratico de codigo onde a <strong>ausencia</strong> desse principio dificultaria a evolucao do software.</div>
+                <button class="answer-toggle" onclick="toggleAnswer(this)">Ver Resposta Modelo (SRP)</button>
+                <div class="discursive-answer">
+                    <h4>Exemplo com SRP (Single Responsibility Principle):</h4>
+                    <p><strong>Cenario:</strong> Uma classe <code>GerenciadorDeUsuarios</code> que:</p>
+                    <ul>
+                        <li>Valida dados do usuario</li>
+                        <li>Salva no banco de dados</li>
+                        <li>Envia email de boas-vindas</li>
+                        <li>Gera relatorio de novos cadastros</li>
+                    </ul>
+                    <p style="margin-top: 12px;"><strong>Problema:</strong> Se o formato do email mudar, voce mexe na mesma classe que salva no banco. Se o banco mudar, voce arrisca quebrar o envio de email. Cada mudanca em qualquer funcionalidade afeta TODAS as outras.</p>
+                    <p style="margin-top: 12px;"><strong>Dificuldade na evolucao:</strong></p>
+                    <ul>
+                        <li>Testes ficam complexos (precisa testar tudo junto)</li>
+                        <li>Bugs em uma area afetam areas nao relacionadas</li>
+                        <li>Multiplos desenvolvedores nao conseguem trabalhar na classe simultaneamente sem conflitos</li>
+                        <li>A classe cresce indefinidamente (God Object)</li>
+                    </ul>
+                    <p style="margin-top: 12px;"><strong>Solucao:</strong> Separar em <code>ValidadorUsuario</code>, <code>UsuarioRepository</code>, <code>EmailService</code> e <code>RelatorioService</code> - cada uma com UMA responsabilidade.</p>
+                </div>
+            </div>
+
+            <div class="discursive-card">
+                <h3>Questao 2 - Alternativa com OCP</h3>
+                <div class="question-text">Alternativa de resposta usando o OCP (Open/Closed Principle).</div>
+                <button class="answer-toggle" onclick="toggleAnswer(this)">Ver Resposta Modelo (OCP)</button>
+                <div class="discursive-answer">
+                    <h4>Exemplo com OCP (Open/Closed Principle):</h4>
+                    <p><strong>Cenario:</strong> Um sistema de pagamentos com uma classe que calcula taxas:</p>
+                    <ul>
+                        <li><code>if (tipo == "cartao") taxa = 0.03;</code></li>
+                        <li><code>if (tipo == "boleto") taxa = 0.01;</code></li>
+                        <li><code>if (tipo == "pix") taxa = 0.00;</code></li>
+                    </ul>
+                    <p style="margin-top: 12px;"><strong>Problema:</strong> Cada novo meio de pagamento exige <strong>modificar</strong> a classe existente, arriscando quebrar o que ja funciona.</p>
+                    <p style="margin-top: 12px;"><strong>Solucao com OCP:</strong> Criar uma interface <code>MeioDePagamento</code> com metodo <code>calcularTaxa()</code>. Cada novo meio de pagamento e uma nova classe que implementa a interface - <strong>sem alterar o codigo existente</strong>.</p>
+                    <p style="margin-top: 12px;"><strong>Palavras-chave:</strong> extensao, polimorfismo, interfaces, heranca, fechado para modificacao, aberto para extensao.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================ DATA ================
+        const questions = [
+            {
+                id: 1,
+                topic: "Clean Code",
+                context: "Na aula de abertura, discutimos que a construcao de software nao e apenas codificar, mas seguir fundamentos que minimizem a carga cognitiva. Um desses fundamentos e a Minimizacao da Complexidade.",
+                question: "A principal razao para manter o codigo simples e:",
+                options: [
+                    "Reduzir o espaco ocupado pelo codigo-fonte no disco rigido.",
+                    "Garantir que o software execute mais rapido em processadores antigos.",
+                    "Facilitar a verificabilidade, a manutencao e a compreensao do codigo por outros desenvolvedores.",
+                    "Eliminar a necessidade de utilizar padroes de projeto (Design Patterns).",
+                    "Impedir que o cliente solicite mudancas nos requisitos durante o projeto."
+                ],
+                correct: 2,
+                explanation: "Codigo simples facilita a <strong>verificabilidade</strong> (pode ser revisado), <strong>manutencao</strong> (pode ser alterado com seguranca) e <strong>compreensao</strong> (outros devs entendem). Nao tem a ver com disco, velocidade ou impedir mudancas."
+            },
+            {
+                id: 2,
+                topic: "Agile",
+                context: "Diferente do modelo Cascata, onde as fases sao lineares e rigidas, o Desenvolvimento Agil utiliza uma abordagem iterativa e incremental. Isso significa que o software e construido em pequenas partes que sao refinadas ao longo do tempo.",
+                question: "Qual das caracteristicas abaixo e exclusiva do planejamento em processos ageis?",
+                options: [
+                    "Definicao de todos os requisitos detalhados antes do inicio da codificacao.",
+                    "Proibicao de alteracoes no escopo apos a assinatura do contrato.",
+                    "Planejamento adaptativo, que aceita e incorpora mudancas de requisitos conforme o feedback do cliente.",
+                    "Ausencia total de metricas de produtividade ou prazos.",
+                    "Utilizacao obrigatoria de ferramentas CASE para geracao automatica de codigo."
+                ],
+                correct: 2,
+                explanation: "O planejamento agil e <strong>adaptativo</strong>: abraca mudancas ao inves de resisti-las. As opcoes A e B descrevem o modelo Cascata. Agil TEM metricas (Velocity!) e NAO exige ferramentas CASE."
+            },
+            {
+                id: 3,
+                topic: "Clean Code",
+                context: '"Qualquer tolo consegue escrever codigo que um computador entenda. Bons programadores escrevem codigo que humanos entendam." Esta premissa do Clean Code foca na clareza da intencao.',
+                question: "Sobre a nomeacao de variaveis e funcoes, qual pratica esta alinhada aos conceitos vistos em aula?",
+                options: [
+                    "Utilizar nomes curtos e genericos, como v1, v2 e data, para agilizar a escrita.",
+                    "Adotar a notacao hungara, inserindo o tipo da variavel no nome, como strNome.",
+                    "Escolher nomes que revelem a intencao, como diasAteVencimento em vez de apenas d.",
+                    "Usar nomes em latim para garantir que o codigo seja universalmente academico.",
+                    "Evitar nomes descritivos em funcoes para nao aumentar o tamanho do arquivo."
+                ],
+                correct: 2,
+                explanation: "Clean Code prega nomes que <strong>revelam a intencao</strong>. <code>diasAteVencimento</code> diz exatamente o que a variavel representa. Nomes curtos, notacao hungara, e nomes nao-descritivos violam esse principio."
+            },
+            {
+                id: 4,
+                topic: "SOLID",
+                context: 'O primeiro principio do SOLID (SRP) afirma que uma classe deve ter apenas uma razao para mudar. Durante a aula, vimos que violar esse principio cria as chamadas "Classes Deus" (God Objects).',
+                question: "Ao aplicar o SRP corretamente, o desenvolvedor garante que:",
+                options: [
+                    "O codigo tera menos arquivos e sera mais facil de navegar em pastas unicas.",
+                    "A coesao do sistema aumentara, facilitando testes unitarios e o isolamento de bugs.",
+                    "O sistema sera capaz de rodar em qualquer banco de dados sem alteracao de codigo.",
+                    "A aplicacao nao precisara mais de interfaces ou abstracoes.",
+                    "O acoplamento entre as classes sera o mais alto possivel para garantir uniao."
+                ],
+                correct: 1,
+                explanation: "SRP <strong>aumenta a coesao</strong>: cada classe faz UMA coisa bem. Isso facilita testes (testa uma coisa por vez) e isola bugs (problema so afeta uma responsabilidade). Acoplamento alto e RUIM, nao bom!"
+            },
+            {
+                id: 5,
+                topic: "Agile/XP",
+                context: 'O Extreme Programming (XP) e conhecido por levar as boas praticas de engenharia ao "extremo". Uma dessas praticas e a Programacao em Par (Pair Programming).',
+                question: "Sobre o Pair Programming, e correto afirmar que seu principal objetivo e:",
+                options: [
+                    "Reduzir o custo da folha de pagamento, ja que dois programadores fazem o trabalho de um.",
+                    "Permitir que um programador descanse enquanto o outro digita o codigo.",
+                    "Aumentar a velocidade de digitacao de linhas de codigo por minuto.",
+                    "Melhorar a qualidade do codigo atraves da revisao continua e disseminar o conhecimento tecnico na equipe.",
+                    "Garantir que ninguem na equipe trabalhe mais do que 4 horas por dia."
+                ],
+                correct: 3,
+                explanation: "Pair Programming = <strong>revisao continua</strong> (um escreve, outro revisa em tempo real) + <strong>disseminacao de conhecimento</strong> (todos aprendem sobre todas as partes do sistema). NAO e sobre custo ou velocidade de digitacao."
+            },
+            {
+                id: 6,
+                topic: "SOLID",
+                context: "O principio Aberto/Fechado (OCP) sugere que as entidades de software devem estar abertas para extensao, mas fechadas para modificacao. Isso evita que, ao adicionar uma nova funcionalidade, quebremos algo que ja funciona.",
+                question: "A tecnica de programacao que melhor viabiliza a aplicacao do OCP e:",
+                options: [
+                    "O uso extensivo de comandos if/else e switch/case.",
+                    "O uso de interfaces e polimorfismo para permitir novas implementacoes sem alterar o codigo cliente.",
+                    "A duplicacao de classes existentes sempre que uma mudanca for necessaria.",
+                    "O uso de variaveis globais para facilitar o acesso de novos modulos.",
+                    "A compilacao do codigo em binarios protegidos contra leitura."
+                ],
+                correct: 1,
+                explanation: "OCP = <strong>interfaces + polimorfismo</strong>. Voce cria novas implementacoes (extensao) sem mexer no codigo que ja funciona (fechado para modificacao). if/else cresce infinitamente; variaveis globais criam acoplamento."
+            },
+            {
+                id: 7,
+                topic: "TDD",
+                context: "O Test-Driven Development (TDD) e uma pratica de XP que inverte o fluxo tradicional de desenvolvimento: escreve-se o teste antes da funcionalidade.",
+                question: "O ciclo basico do TDD, discutido em aula, segue a ordem:",
+                options: [
+                    "Refactor -> Green -> Red.",
+                    "Green -> Refactor -> Red.",
+                    "Red (falha) -> Green (passa) -> Refactor (limpa).",
+                    "Red (falha) -> Refactor -> Green (passa).",
+                    "Blue (planeja) -> Green (passa) -> Refactor."
+                ],
+                correct: 2,
+                explanation: "<strong>RED</strong> (escreve teste que falha) -> <strong>GREEN</strong> (escreve codigo minimo para passar) -> <strong>REFACTOR</strong> (limpa o codigo mantendo testes passando). Essa ordem e inviolavel no TDD!"
+            },
+            {
+                id: 8,
+                topic: "Agile",
+                context: "Para gerenciar a construcao de software de forma agil, e necessario utilizar metricas que ajudem na previsibilidade do projeto sem burocratizar o processo.",
+                question: "A metrica que mede a quantidade de trabalho que uma equipe entrega em uma iteracao e conhecida como:",
+                options: [
+                    "Code Coverage (Cobertura de Codigo).",
+                    "Lead Time.",
+                    "Burn-down.",
+                    "Velocity (Velocidade).",
+                    "Churn Rate."
+                ],
+                correct: 3,
+                explanation: "<strong>Velocity</strong> = trabalho entregue por sprint/iteracao. Code Coverage = % de codigo testado. Lead Time = tempo ate entrega. Burn-down = grafico de trabalho restante. Churn Rate = taxa de saida."
+            }
+        ];
+
+        const flashcards = [
+            { front: "Minimizacao da Complexidade", question: "Qual a principal razao para manter o codigo simples?", answer: "Facilitar a verificabilidade, a manutencao e a compreensao do codigo por outros desenvolvedores." },
+            { front: "Planejamento Agil", question: "O que diferencia o planejamento agil do cascata?", answer: "O planejamento adaptativo, que aceita e incorpora mudancas conforme o feedback do cliente." },
+            { front: "Nomeacao (Clean Code)", question: "Como devemos nomear variaveis?", answer: "Com nomes que revelem a intencao. Ex: diasAteVencimento em vez de d." },
+            { front: "SRP", question: "O que acontece ao aplicar o SRP corretamente?", answer: "A coesao aumenta, facilitando testes unitarios e o isolamento de bugs. Cada classe tem UMA razao para mudar." },
+            { front: "Pair Programming", question: "Qual o principal objetivo do Pair Programming?", answer: "Melhorar a qualidade do codigo pela revisao continua e disseminar conhecimento tecnico na equipe." },
+            { front: "OCP", question: "Qual tecnica viabiliza o OCP?", answer: "O uso de interfaces e polimorfismo - permite novas implementacoes sem alterar o codigo cliente." },
+            { front: "Ciclo do TDD", question: "Qual a ordem do ciclo TDD?", answer: "RED (falha) -> GREEN (passa) -> REFACTOR (limpa). Sempre nessa ordem!" },
+            { front: "Velocity", question: "O que Velocity mede?", answer: "A quantidade de trabalho que uma equipe entrega em uma iteracao/sprint." },
+            { front: "God Objects", question: "O que sao Classes Deus?", answer: "Classes que violam o SRP - fazem tudo, tem multiplas razoes para mudar, sao dificeis de testar e manter." },
+            { front: "Acoplamento", question: "Por que minimizar o acoplamento?", answer: "Para facilitar testes unitarios (classes independentes) e antecipar mudancas (trocar uma classe nao quebra outras)." }
+        ];
+
+        // ================ NAVIGATION ================
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (id === 'flashcards') {
+                currentCard = 0;
+                showCard();
+            }
+        }
+
+        // ================ STUDY ================
+        function toggleStudy(el) {
+            const content = el.querySelector('.study-content');
+            content.classList.toggle('show');
+        }
+
+        // ================ FLASHCARDS ================
+        let currentCard = 0;
+
+        function showCard() {
+            const card = flashcards[currentCard];
+            document.getElementById('fc-front-title').textContent = card.front;
+            document.getElementById('fc-front-text').textContent = card.question;
+            document.getElementById('fc-back-text').textContent = card.answer;
+            document.getElementById('flashcard-counter').textContent = `Cartao ${currentCard + 1} de ${flashcards.length}`;
+            document.getElementById('flashcard').classList.remove('flipped');
+        }
+
+        function flipCard() {
+            document.getElementById('flashcard').classList.toggle('flipped');
+        }
+
+        function nextCard() {
+            currentCard = (currentCard + 1) % flashcards.length;
+            showCard();
+        }
+
+        function prevCard() {
+            currentCard = (currentCard - 1 + flashcards.length) % flashcards.length;
+            showCard();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const flashSection = document.getElementById('flashcards');
+            if (!flashSection.classList.contains('active')) return;
+            if (e.code === 'Space') { e.preventDefault(); flipCard(); }
+            if (e.code === 'ArrowRight') nextCard();
+            if (e.code === 'ArrowLeft') prevCard();
+        });
+
+        // ================ QUIZ ================
+        let quizTimer = null;
+        let quizSeconds = 0;
+        let quizAnswers = {};
+        let shuffledQuestions = [];
+
+        function shuffle(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function startQuiz() {
+            quizAnswers = {};
+            shuffledQuestions = shuffle(questions);
+            const limit = parseInt(document.getElementById('timer-select').value);
+
+            document.getElementById('quiz-start').style.display = 'none';
+            document.getElementById('quiz-result').style.display = 'none';
+            document.getElementById('quiz-content').style.display = 'block';
+
+            // Render questions
+            const container = document.getElementById('quiz-questions');
+            container.innerHTML = '';
+            shuffledQuestions.forEach((q, idx) => {
+                const letters = ['A', 'B', 'C', 'D', 'E'];
+                let html = `<div class="card">
+                    <div class="card-header">
+                        <div class="card-number">${idx + 1}</div>
+                        <div class="card-title">${q.topic}</div>
+                    </div>
+                    <div class="question-text"><em>${q.context}</em><br><br><strong>${q.question}</strong></div>
+                    <div class="options">`;
+                q.options.forEach((opt, i) => {
+                    html += `<div class="option" onclick="selectQuizOption(${q.id}, ${i}, this)" data-qid="${q.id}">
+                        <div class="option-letter">${letters[i]}</div>
+                        <div>${opt}</div>
+                    </div>`;
+                });
+                html += `</div></div>`;
+                container.innerHTML += html;
+            });
+
+            updateQuizProgress();
+
+            // Timer
+            if (quizTimer) clearInterval(quizTimer);
+            if (limit > 0) {
+                quizSeconds = limit;
+                updateTimer();
+                quizTimer = setInterval(() => {
+                    quizSeconds--;
+                    updateTimer();
+                    if (quizSeconds <= 0) {
+                        clearInterval(quizTimer);
+                        submitQuiz();
+                    }
+                }, 1000);
+            } else {
+                document.getElementById('timer').textContent = '';
+            }
+        }
+
+        function updateTimer() {
+            const m = Math.floor(quizSeconds / 60);
+            const s = quizSeconds % 60;
+            const el = document.getElementById('timer');
+            el.textContent = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+            if (quizSeconds <= 60) el.style.color = 'var(--red)';
+            else el.style.color = 'var(--accent)';
+        }
+
+        function selectQuizOption(qid, optIdx, el) {
+            // Remove previous selection for this question
+            document.querySelectorAll(`.option[data-qid="${qid}"]`).forEach(o => o.classList.remove('selected'));
+            el.classList.add('selected');
+            quizAnswers[qid] = optIdx;
+            updateQuizProgress();
+        }
+
+        function updateQuizProgress() {
+            const answered = Object.keys(quizAnswers).length;
+            const total = questions.length;
+            document.getElementById('quiz-progress').textContent = `${answered} de ${total} respondidas`;
+            document.getElementById('quiz-progress-bar').style.width = `${(answered / total) * 100}%`;
+        }
+
+        function submitQuiz() {
+            if (quizTimer) clearInterval(quizTimer);
+
+            let score = 0;
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+
+            // Show correct/wrong on each question
+            shuffledQuestions.forEach(q => {
+                const options = document.querySelectorAll(`.option[data-qid="${q.id}"]`);
+                const userAnswer = quizAnswers[q.id];
+
+                options.forEach((opt, i) => {
+                    opt.classList.add('disabled');
+                    opt.onclick = null;
+                    if (i === q.correct) {
+                        opt.classList.add('correct');
+                    }
+                    if (userAnswer === i && i !== q.correct) {
+                        opt.classList.add('wrong');
+                    }
+                });
+
+                if (userAnswer === q.correct) score++;
+
+                // Add explanation
+                const card = options[0].closest('.card');
+                const expDiv = document.createElement('div');
+                expDiv.className = 'explanation show';
+                expDiv.innerHTML = `<strong>Resposta: ${letters[q.correct]}</strong> - ${q.explanation}`;
+                card.querySelector('.options').after(expDiv);
+            });
+
+            // Show score
+            document.getElementById('submit-quiz-btn').style.display = 'none';
+            document.getElementById('timer').textContent = '';
+
+            // Scroll to top and show result summary
+            const resultBanner = document.createElement('div');
+            resultBanner.className = 'card';
+            resultBanner.style.background = 'linear-gradient(135deg, var(--bg3), var(--card))';
+            resultBanner.style.textAlign = 'center';
+            resultBanner.style.padding = '30px';
+
+            let msg = '';
+            const pct = (score / 8) * 100;
+            if (pct === 100) msg = 'PERFEITO! Voce esta pronto para a prova!';
+            else if (pct >= 75) msg = 'Muito bom! Revise os erros e vai gabaritar!';
+            else if (pct >= 50) msg = 'Quase la! Revise os topicos que errou.';
+            else msg = 'Precisa estudar mais. Volte ao modo Estudo!';
+
+            resultBanner.innerHTML = `
+                <div style="font-size: 2.5rem; font-weight: 900; background: linear-gradient(135deg, var(--accent), ${pct >= 75 ? 'var(--green)' : 'var(--accent2)'}); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">${score}/8</div>
+                <div style="color: var(--text2); margin: 8px 0 16px;">${msg}</div>
+                <button class="btn btn-primary" onclick="startQuiz()">Tentar de Novo</button>
+                <button class="btn btn-outline" onclick="showSection('study')">Voltar ao Estudo</button>
+            `;
+
+            const content = document.getElementById('quiz-questions');
+            content.insertBefore(resultBanner, content.firstChild);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ================ DISCURSIVE ================
+        function toggleAnswer(btn) {
+            const answer = btn.nextElementSibling;
+            answer.classList.toggle('show');
+            btn.textContent = answer.classList.contains('show') ? 'Ocultar Resposta' : 'Ver Resposta Modelo';
+        }
+
+        // ================ INIT ================
+        showCard();
+    </script>
+</body>
+</html>

@@ -1,0 +1,2257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudo - Computacao em Nuvem | Revisao N1</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0f0f1a;
+            --bg2: #1a1a2e;
+            --bg3: #16213e;
+            --accent: #0f3460;
+            --highlight: #e94560;
+            --highlight2: #533483;
+            --text: #eee;
+            --text-muted: #aab;
+            --success: #00c853;
+            --warning: #ffab00;
+            --card-bg: #1e1e35;
+            --border: rgba(255,255,255,0.08);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(15,15,26,0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+            padding: 0 2rem;
+        }
+
+        .navbar-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, var(--highlight), var(--highlight2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0.5rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: #fff;
+            background: rgba(233,69,96,0.15);
+        }
+
+        .progress-bar-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--highlight), var(--highlight2));
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            margin-top: 64px;
+            padding: 5rem 2rem 3rem;
+            text-align: center;
+            background: radial-gradient(ellipse at center top, rgba(233,69,96,0.12) 0%, transparent 60%);
+            position: relative;
+        }
+
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #fff, #ccc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--highlight);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ===== MODES ===== */
+        .mode-selector {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            padding: 0 2rem 2rem;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            padding: 0.8rem 1.5rem;
+            border: 2px solid var(--border);
+            background: var(--card-bg);
+            color: var(--text);
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .mode-btn:hover {
+            border-color: var(--highlight);
+            transform: translateY(-2px);
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, var(--highlight), var(--highlight2));
+            border-color: transparent;
+        }
+
+        .mode-icon {
+            font-size: 1.2rem;
+        }
+
+        /* ===== SECTIONS ===== */
+        .main-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 2rem 4rem;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* ===== STUDY MODE ===== */
+        .topic-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .topic-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--highlight), var(--highlight2));
+        }
+
+        .topic-card:hover {
+            border-color: rgba(233,69,96,0.3);
+            transform: translateX(4px);
+        }
+
+        .topic-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+        }
+
+        .topic-number {
+            background: linear-gradient(135deg, var(--highlight), var(--highlight2));
+            color: #fff;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .topic-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .topic-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .tag {
+            background: rgba(233,69,96,0.12);
+            color: var(--highlight);
+            padding: 0.2rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .tag.blue {
+            background: rgba(15,52,96,0.4);
+            color: #64b5f6;
+        }
+
+        .tag.purple {
+            background: rgba(83,52,131,0.3);
+            color: #ce93d8;
+        }
+
+        .topic-content {
+            display: none;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .topic-content.open {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .topic-content h3 {
+            color: var(--highlight);
+            font-size: 1rem;
+            margin: 1.2rem 0 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .topic-content h3:first-child {
+            margin-top: 0;
+        }
+
+        .topic-content p {
+            color: var(--text-muted);
+            margin-bottom: 0.8rem;
+            font-size: 0.95rem;
+        }
+
+        .topic-content strong {
+            color: var(--text);
+        }
+
+        .topic-content ul {
+            padding-left: 1.2rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .topic-content li {
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+            font-size: 0.95rem;
+        }
+
+        .highlight-box {
+            background: rgba(233,69,96,0.08);
+            border-left: 3px solid var(--highlight);
+            padding: 1rem 1.2rem;
+            border-radius: 0 8px 8px 0;
+            margin: 1rem 0;
+        }
+
+        .highlight-box p {
+            color: var(--text) !important;
+            font-size: 0.9rem !important;
+        }
+
+        .info-box {
+            background: rgba(15,52,96,0.3);
+            border-left: 3px solid #64b5f6;
+            padding: 1rem 1.2rem;
+            border-radius: 0 8px 8px 0;
+            margin: 1rem 0;
+        }
+
+        .info-box p {
+            color: #b3d4fc !important;
+            font-size: 0.9rem !important;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.88rem;
+        }
+
+        .comparison-table th {
+            background: rgba(233,69,96,0.15);
+            color: var(--highlight);
+            padding: 0.7rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .comparison-table td {
+            padding: 0.7rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+
+        .comparison-table tr:hover td {
+            background: rgba(255,255,255,0.03);
+        }
+
+        .expand-btn {
+            background: none;
+            border: none;
+            color: var(--highlight);
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            margin-left: auto;
+        }
+
+        .expand-btn .arrow {
+            transition: transform 0.3s;
+        }
+
+        .expand-btn.open .arrow {
+            transform: rotate(180deg);
+        }
+
+        /* ===== MAP MODE ===== */
+        .mindmap-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            padding: 1rem 0;
+        }
+
+        .mindmap-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mindmap-card h3 {
+            font-size: 1.05rem;
+            margin-bottom: 1rem;
+            color: var(--highlight);
+        }
+
+        .mindmap-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.6rem;
+            margin-bottom: 0.6rem;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        .mindmap-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--highlight);
+            margin-top: 6px;
+            flex-shrink: 0;
+        }
+
+        .mindmap-dot.blue { background: #64b5f6; }
+        .mindmap-dot.purple { background: #ce93d8; }
+        .mindmap-dot.green { background: var(--success); }
+
+        /* ===== QUIZ MODE ===== */
+        .quiz-container {
+            padding: 1rem 0;
+        }
+
+        .quiz-progress {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .quiz-progress-text {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .quiz-progress-bar {
+            height: 6px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .quiz-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--highlight), var(--highlight2));
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .quiz-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+        }
+
+        .quiz-question-number {
+            font-size: 0.8rem;
+            color: var(--highlight);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.8rem;
+        }
+
+        .quiz-question {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .quiz-option {
+            padding: 1rem 1.2rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            position: relative;
+            padding-left: 3rem;
+        }
+
+        .quiz-option::before {
+            content: attr(data-letter);
+            position: absolute;
+            left: 1rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .quiz-option:hover {
+            border-color: rgba(233,69,96,0.4);
+            background: rgba(233,69,96,0.05);
+        }
+
+        .quiz-option.selected {
+            border-color: var(--highlight);
+            background: rgba(233,69,96,0.1);
+            color: var(--text);
+        }
+
+        .quiz-option.correct {
+            border-color: var(--success);
+            background: rgba(0,200,83,0.1);
+            color: var(--text);
+        }
+
+        .quiz-option.wrong {
+            border-color: #f44336;
+            background: rgba(244,67,54,0.1);
+            color: var(--text);
+        }
+
+        .quiz-option.disabled {
+            pointer-events: none;
+        }
+
+        .quiz-explanation {
+            display: none;
+            background: rgba(15,52,96,0.3);
+            border-left: 3px solid #64b5f6;
+            padding: 1rem 1.2rem;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            color: #b3d4fc;
+            line-height: 1.6;
+        }
+
+        .quiz-explanation.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        .quiz-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .quiz-btn {
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .quiz-btn-primary {
+            background: linear-gradient(135deg, var(--highlight), var(--highlight2));
+            color: #fff;
+        }
+
+        .quiz-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(233,69,96,0.3);
+        }
+
+        .quiz-btn-secondary {
+            background: rgba(255,255,255,0.08);
+            color: var(--text);
+        }
+
+        .quiz-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ===== QUIZ RESULTS ===== */
+        .quiz-results {
+            text-align: center;
+            padding: 3rem 2rem;
+        }
+
+        .results-score {
+            font-size: 4rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--highlight), var(--highlight2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .results-message {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .results-details {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .result-item {
+            text-align: center;
+        }
+
+        .result-item-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .result-item-value.green { color: var(--success); }
+        .result-item-value.red { color: #f44336; }
+
+        .result-item-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* ===== FLASHCARD MODE ===== */
+        .flashcard-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 0;
+        }
+
+        .flashcard-counter {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .flashcard {
+            width: 100%;
+            max-width: 600px;
+            height: 350px;
+            perspective: 1000px;
+            cursor: pointer;
+            margin-bottom: 1.5rem;
+        }
+
+        .flashcard-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2.5rem;
+            text-align: center;
+        }
+
+        .flashcard-front {
+            background: linear-gradient(135deg, var(--card-bg), var(--bg3));
+            border: 2px solid var(--border);
+        }
+
+        .flashcard-back {
+            background: linear-gradient(135deg, var(--accent), var(--highlight2));
+            border: 2px solid rgba(233,69,96,0.3);
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--highlight);
+            margin-bottom: 1rem;
+        }
+
+        .flashcard-back .flashcard-label {
+            color: rgba(255,255,255,0.7);
+        }
+
+        .flashcard-text {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            font-weight: 500;
+        }
+
+        .flashcard-back .flashcard-text {
+            font-size: 0.95rem;
+        }
+
+        .flashcard-hint {
+            position: absolute;
+            bottom: 1.2rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .flashcard-nav {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .flashcard-nav-btn {
+            padding: 0.6rem 1.2rem;
+            border: 2px solid var(--border);
+            background: var(--card-bg);
+            color: var(--text);
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+        }
+
+        .flashcard-nav-btn:hover {
+            border-color: var(--highlight);
+        }
+
+        .flashcard-shuffle {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            background: linear-gradient(135deg, var(--highlight), var(--highlight2));
+            color: #fff;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        /* ===== PRACTICE (WRITTEN) MODE ===== */
+        .practice-container {
+            padding: 1rem 0;
+        }
+
+        .practice-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .practice-question-label {
+            font-size: 0.8rem;
+            color: var(--highlight);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.8rem;
+        }
+
+        .practice-question-text {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            line-height: 1.6;
+        }
+
+        .practice-textarea {
+            width: 100%;
+            min-height: 140px;
+            background: rgba(0,0,0,0.3);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        .practice-textarea:focus {
+            outline: none;
+            border-color: var(--highlight);
+        }
+
+        .practice-toggle-answer {
+            margin-top: 1rem;
+            padding: 0.6rem 1.2rem;
+            border: 2px solid var(--highlight);
+            background: transparent;
+            color: var(--highlight);
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+        }
+
+        .practice-toggle-answer:hover {
+            background: rgba(233,69,96,0.1);
+        }
+
+        .practice-answer {
+            display: none;
+            margin-top: 1rem;
+            background: rgba(0,200,83,0.06);
+            border-left: 3px solid var(--success);
+            padding: 1.2rem;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.7;
+        }
+
+        .practice-answer.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        .practice-answer strong {
+            color: var(--text);
+        }
+
+        /* ===== CHECK LIST ===== */
+        .checklist-section {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .checklist-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.8rem;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .checklist-item:last-child {
+            border-bottom: none;
+        }
+
+        .checklist-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border);
+            border-radius: 5px;
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-top: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .checklist-checkbox.checked {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .checklist-checkbox.checked::after {
+            content: '\2713';
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .checklist-text {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .checklist-text.checked-text {
+            text-decoration: line-through;
+            opacity: 0.5;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--border);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 1.8rem; }
+            .nav-links { display: none; }
+            .mindmap-container { grid-template-columns: 1fr; }
+            .mode-selector { gap: 0.5rem; }
+            .mode-btn { padding: 0.6rem 1rem; font-size: 0.8rem; }
+            .flashcard { height: 300px; }
+            .stats-row { gap: 1rem; }
+            .results-details { gap: 1rem; }
+        }
+
+        /* ===== MOBILE NAV ===== */
+        .mobile-nav {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-nav {
+                display: flex;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                background: rgba(15,15,26,0.98);
+                backdrop-filter: blur(20px);
+                border-top: 1px solid var(--border);
+                z-index: 1000;
+                justify-content: space-around;
+                padding: 0.5rem 0;
+            }
+
+            .mobile-nav-btn {
+                background: none;
+                border: none;
+                color: var(--text-muted);
+                font-size: 0.65rem;
+                font-family: inherit;
+                cursor: pointer;
+                padding: 0.4rem;
+                text-align: center;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 0.2rem;
+            }
+
+            .mobile-nav-btn .mn-icon {
+                font-size: 1.2rem;
+            }
+
+            .mobile-nav-btn.active {
+                color: var(--highlight);
+            }
+
+            .main-content {
+                padding-bottom: 5rem;
+            }
+        }
+
+        /* ===== DIAGRAM ===== */
+        .diagram-box {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            font-size: 0.82rem;
+            line-height: 1.8;
+            overflow-x: auto;
+            white-space: pre;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <div class="navbar-inner">
+        <div class="logo">CloudStudy N1</div>
+        <ul class="nav-links">
+            <li><a href="#" data-section="study" class="active">Estudo</a></li>
+            <li><a href="#" data-section="map">Mapa Mental</a></li>
+            <li><a href="#" data-section="quiz">Quiz</a></li>
+            <li><a href="#" data-section="flashcards">Flashcards</a></li>
+            <li><a href="#" data-section="practice">Praticar</a></li>
+            <li><a href="#" data-section="checklist">Checklist</a></li>
+        </ul>
+    </div>
+    <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+</nav>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav">
+    <button class="mobile-nav-btn active" data-section="study"><span class="mn-icon">&#128214;</span>Estudo</button>
+    <button class="mobile-nav-btn" data-section="map"><span class="mn-icon">&#128506;</span>Mapa</button>
+    <button class="mobile-nav-btn" data-section="quiz"><span class="mn-icon">&#9889;</span>Quiz</button>
+    <button class="mobile-nav-btn" data-section="flashcards"><span class="mn-icon">&#127183;</span>Cards</button>
+    <button class="mobile-nav-btn" data-section="practice"><span class="mn-icon">&#9997;</span>Praticar</button>
+    <button class="mobile-nav-btn" data-section="checklist"><span class="mn-icon">&#9745;</span>Check</button>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+    <h1>Computacao em Nuvem</h1>
+    <p>Revisao completa para a Prova N1 - Estude com conteudo interativo, quiz, flashcards e muito mais</p>
+    <div class="stats-row">
+        <div class="stat-item">
+            <div class="stat-number">10</div>
+            <div class="stat-label">Questoes</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">6</div>
+            <div class="stat-label">Modos de Estudo</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number" id="quizBestScore">-</div>
+            <div class="stat-label">Melhor Nota Quiz</div>
+        </div>
+    </div>
+</section>
+
+<!-- MODE SELECTOR -->
+<div class="mode-selector">
+    <button class="mode-btn active" data-section="study"><span class="mode-icon">&#128214;</span> Estudo Guiado</button>
+    <button class="mode-btn" data-section="map"><span class="mode-icon">&#128506;</span> Mapa Mental</button>
+    <button class="mode-btn" data-section="quiz"><span class="mode-icon">&#9889;</span> Quiz</button>
+    <button class="mode-btn" data-section="flashcards"><span class="mode-icon">&#127183;</span> Flashcards</button>
+    <button class="mode-btn" data-section="practice"><span class="mode-icon">&#9997;</span> Praticar Escrita</button>
+    <button class="mode-btn" data-section="checklist"><span class="mode-icon">&#9745;</span> Checklist</button>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+
+<!-- ==================== STUDY SECTION ==================== -->
+<div class="section active" id="section-study">
+
+    <!-- TOPIC 1: PaaS vs IaaS -->
+    <div class="topic-card" id="topic-1">
+        <div class="topic-header" onclick="toggleTopic(1)">
+            <div class="topic-number">1</div>
+            <div class="topic-title">PaaS vs IaaS - Modelos de Servico</div>
+            <button class="expand-btn" id="btn-1"><span class="arrow">&#9660;</span></button>
+        </div>
+        <div class="topic-tags">
+            <span class="tag">Questao 1</span>
+            <span class="tag">Questao 3</span>
+            <span class="tag">Questao 5</span>
+            <span class="tag blue">Modelos de Servico</span>
+        </div>
+        <div class="topic-content" id="content-1">
+            <h3>&#128218; O que sao os modelos de servico?</h3>
+            <p>Na computacao em nuvem, existem <strong>tres modelos principais de servico</strong>: IaaS, PaaS e SaaS. Cada um define <strong>quem cuida de que</strong> - ou seja, a divisao de responsabilidades entre o provedor e o cliente.</p>
+
+            <h3>&#9729;&#65039; IaaS (Infrastructure as a Service)</h3>
+            <p><strong>IaaS</strong> fornece a <strong>infraestrutura basica virtualizada</strong>: servidores, armazenamento, redes e virtualizacao. O cliente tem <strong>maximo controle e flexibilidade</strong>, mas tambem <strong>mais responsabilidade</strong>.</p>
+            <div class="highlight-box">
+                <p><strong>Responsabilidade do provedor (IaaS):</strong> Hardware fisico, data center, rede fisica, virtualizacao.</p>
+                <p><strong>Responsabilidade do cliente (IaaS):</strong> Sistema operacional, middleware, runtime, aplicacao, dados.</p>
+            </div>
+            <p><strong>Exemplos:</strong> Amazon EC2, Google Compute Engine, Azure Virtual Machines.</p>
+            <p><strong>Analogia:</strong> E como alugar um terreno com fundacao - voce constroi a casa do jeito que quiser.</p>
+
+            <h3>&#128736;&#65039; PaaS (Platform as a Service)</h3>
+            <p><strong>PaaS</strong> fornece uma <strong>plataforma completa para desenvolvimento</strong>. O desenvolvedor foca <strong>exclusivamente no codigo e na implantacao</strong>, sem se preocupar com servidores, SO, middleware, etc.</p>
+            <div class="highlight-box">
+                <p><strong>Responsabilidade do provedor (PaaS):</strong> Hardware, virtualizacao, <strong>sistema operacional, middleware, runtime</strong>.</p>
+                <p><strong>Responsabilidade do cliente (PaaS):</strong> Apenas a aplicacao e os dados.</p>
+            </div>
+            <p><strong>Exemplos:</strong> Heroku, Google App Engine, Azure App Service.</p>
+            <p><strong>Analogia:</strong> E como alugar um apartamento mobiliado - voce so traz suas coisas pessoais.</p>
+
+            <h3>&#127919; Vantagem do PaaS sobre IaaS para desenvolvedores</h3>
+            <p>No PaaS, a equipe de desenvolvimento <strong>nao precisa gerenciar infraestrutura</strong> (servidores, SO, patches de seguranca, middleware). Isso significa:</p>
+            <ul>
+                <li><strong>Maior produtividade</strong> - foco total no codigo</li>
+                <li><strong>Menor time-to-market</strong> - deploys mais rapidos</li>
+                <li><strong>Menos necessidade de equipe de ops/infraestrutura</strong></li>
+                <li>Ambientes de desenvolvimento pre-configurados</li>
+            </ul>
+
+            <div class="info-box">
+                <p><strong>Dois componentes que passam a ser responsabilidade TOTAL do provedor no PaaS:</strong> (1) Sistema Operacional e (2) Middleware/Runtime.</p>
+            </div>
+
+            <h3>&#128187; SaaS (Software as a Service)</h3>
+            <p>No <strong>SaaS</strong>, o provedor gerencia <strong>tudo</strong> - o usuario apenas usa o software pronto. Ex: Gmail, Google Docs, Salesforce.</p>
+
+            <table class="comparison-table">
+                <tr>
+                    <th>Aspecto</th>
+                    <th>IaaS</th>
+                    <th>PaaS</th>
+                    <th>SaaS</th>
+                </tr>
+                <tr>
+                    <td>Controle do cliente</td>
+                    <td>Alto</td>
+                    <td>Medio</td>
+                    <td>Baixo</td>
+                </tr>
+                <tr>
+                    <td>Responsabilidade do cliente</td>
+                    <td>SO, middleware, app, dados</td>
+                    <td>App e dados</td>
+                    <td>Apenas uso</td>
+                </tr>
+                <tr>
+                    <td>Flexibilidade</td>
+                    <td>Maxima</td>
+                    <td>Moderada</td>
+                    <td>Minima</td>
+                </tr>
+                <tr>
+                    <td>Complexidade</td>
+                    <td>Alta</td>
+                    <td>Media</td>
+                    <td>Baixa</td>
+                </tr>
+                <tr>
+                    <td>Exemplo</td>
+                    <td>AWS EC2</td>
+                    <td>Heroku</td>
+                    <td>Gmail</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- TOPIC 2: Edge Computing -->
+    <div class="topic-card" id="topic-2">
+        <div class="topic-header" onclick="toggleTopic(2)">
+            <div class="topic-number">2</div>
+            <div class="topic-title">Edge Computing (Computacao de Borda)</div>
+            <button class="expand-btn" id="btn-2"><span class="arrow">&#9660;</span></button>
+        </div>
+        <div class="topic-tags">
+            <span class="tag">Questao 2</span>
+            <span class="tag">Questao 9</span>
+            <span class="tag purple">Edge Computing</span>
+        </div>
+        <div class="topic-content" id="content-2">
+            <h3>&#128218; O que e Edge Computing?</h3>
+            <p>A <strong>Computacao de Borda (Edge Computing)</strong> e uma abordagem que <strong>processa dados mais perto de onde eles sao gerados</strong>, em vez de enviar tudo para um data center central na nuvem. Os dados sao tratados na "borda" da rede - em dispositivos locais, gateways ou servidores regionais.</p>
+
+            <div class="highlight-box">
+                <p><strong>Conceito-chave:</strong> Em vez de mandar todos os dados para a nuvem distante, processe localmente ou perto da origem!</p>
+            </div>
+
+            <h3>&#9889; Vetor: Latencia</h3>
+            <p><strong>Latencia</strong> e o <strong>tempo que um dado leva para ir do dispositivo ate o servidor e voltar</strong>. Quando a nuvem esta longe, esse tempo pode ser significativo.</p>
+            <p>O Edge Computing <strong>reduz drasticamente a latencia</strong> porque:</p>
+            <ul>
+                <li>Os dados <strong>nao precisam percorrer longas distancias</strong> ate um data center central</li>
+                <li>O processamento ocorre <strong>localmente ou em servidores proximos</strong></li>
+                <li>A resposta e praticamente <strong>instantanea</strong></li>
+            </ul>
+            <div class="info-box">
+                <p><strong>Por que e critico para tempo real?</strong> Sistemas como <strong>veiculos autonomos, cirurgias roboticas, automacao industrial</strong> e <strong>jogos online</strong> nao podem esperar centenas de milissegundos. Qualquer atraso pode causar acidentes ou falhas graves.</p>
+            </div>
+
+            <h3>&#128225; Vetor: Largura de Banda</h3>
+            <p>O Edge Computing <strong>conserva a largura de banda</strong> da rede porque:</p>
+            <ul>
+                <li><strong>Filtra e processa dados localmente</strong> - so envia para a nuvem o que e relevante</li>
+                <li>Reduz o <strong>volume de trafego na rede</strong></li>
+                <li>Evita <strong>congestionamento e custos elevados</strong> com transferencia de dados</li>
+                <li>Exemplo: cameras de seguranca processam video localmente e enviam apenas alertas</li>
+            </ul>
+
+            <h3>&#128204; Relacao com a Nuvem</h3>
+            <p>Edge Computing <strong>nao substitui</strong> a nuvem - ele a <strong>complementa</strong>. Dados ja processados na borda podem ser enviados para a nuvem para:</p>
+            <ul>
+                <li>Armazenamento de longo prazo</li>
+                <li>Analises mais complexas (Big Data, ML)</li>
+                <li>Gerenciamento centralizado</li>
+            </ul>
+
+            <div class="diagram-box">
+ [Dispositivo IoT] --dados--> [Edge Server Local] --resumo--> [Nuvem Central]
+       |                            |
+  Gera dados                  Processa localmente
+  continuamente              (baixa latencia)
+            </div>
+        </div>
+    </div>
+
+    <!-- TOPIC 3: Modelos de Implantacao -->
+    <div class="topic-card" id="topic-3">
+        <div class="topic-header" onclick="toggleTopic(3)">
+            <div class="topic-number">3</div>
+            <div class="topic-title">Modelos de Implantacao de Nuvem</div>
+            <button class="expand-btn" id="btn-3"><span class="arrow">&#9660;</span></button>
+        </div>
+        <div class="topic-tags">
+            <span class="tag">Questao 4</span>
+            <span class="tag">Questao 7</span>
+            <span class="tag blue">Implantacao</span>
+        </div>
+        <div class="topic-content" id="content-3">
+            <h3>&#128218; Tipos de Implantacao</h3>
+            <p>Existem <strong>quatro modelos principais</strong> de implantacao de nuvem, cada um para um cenario diferente.</p>
+
+            <h3>&#9729;&#65039; Nuvem Publica</h3>
+            <p>Infraestrutura compartilhada entre varios clientes, gerenciada por um provedor. Ex: AWS, Azure, GCP.</p>
+            <ul>
+                <li>Custo menor (pay-as-you-go)</li>
+                <li>Escalabilidade rapida</li>
+                <li>Sem investimento em hardware</li>
+            </ul>
+
+            <h3>&#128274; Nuvem Privada</h3>
+            <p>Infraestrutura <strong>exclusiva para uma unica organizacao</strong>, podendo ser on-premise ou hospedada.</p>
+            <div class="highlight-box">
+                <p><strong>Questao 4 - Cenario Governo:</strong> Uma empresa governamental que precisa manter dados fisicamente em sua propria infraestrutura, mas quer virtualizar e automacao, deve usar a <strong>Nuvem Privada</strong>.</p>
+                <p><strong>Justificativa:</strong> A nuvem privada mantem dados dentro da propria estrutura fisica (atende exigencias legais/regulatorias), mas oferece virtualizacao, automacao, self-service e elasticidade tipicos da computacao em nuvem.</p>
+            </div>
+            <ul>
+                <li>Controle total sobre dados e seguranca</li>
+                <li>Atende requisitos regulatorios e de compliance</li>
+                <li>Custo mais alto (investimento em infraestrutura propria)</li>
+            </ul>
+
+            <h3>&#128256; Nuvem Hibrida</h3>
+            <p>Combina <strong>nuvem publica + infraestrutura local (on-premise)</strong> ou nuvem privada, permitindo <strong>integracao e troca de dados</strong> entre os ambientes.</p>
+            <div class="highlight-box">
+                <p><strong>Questao 7:</strong> O modelo que usa simultaneamente nuvem publica e infraestrutura local com integracao e e a <strong>Nuvem Hibrida</strong>.</p>
+            </div>
+            <p><strong>Vantagens da Nuvem Hibrida:</strong></p>
+            <ul>
+                <li><strong>Flexibilidade:</strong> dados sensiveis on-premise, cargas variaveis na nuvem publica</li>
+                <li><strong>Otimizacao de custos:</strong> usa nuvem publica para picos de demanda (cloud bursting)</li>
+                <li><strong>Compliance:</strong> dados regulados ficam na infraestrutura propria</li>
+                <li><strong>Continuidade:</strong> redundancia entre ambientes</li>
+            </ul>
+
+            <h3>&#127758; Nuvem Comunitaria</h3>
+            <p>Compartilhada entre organizacoes com interesses comuns (ex: setor de saude, educacao). Menos comum em provas, mas bom saber.</p>
+
+            <table class="comparison-table">
+                <tr>
+                    <th>Modelo</th>
+                    <th>Controle</th>
+                    <th>Custo</th>
+                    <th>Seguranca</th>
+                    <th>Melhor para</th>
+                </tr>
+                <tr>
+                    <td>Publica</td>
+                    <td>Baixo</td>
+                    <td>Baixo</td>
+                    <td>Padrao</td>
+                    <td>Startups, cargas variaveis</td>
+                </tr>
+                <tr>
+                    <td>Privada</td>
+                    <td>Total</td>
+                    <td>Alto</td>
+                    <td>Maxima</td>
+                    <td>Governo, bancos, saude</td>
+                </tr>
+                <tr>
+                    <td>Hibrida</td>
+                    <td>Misto</td>
+                    <td>Medio</td>
+                    <td>Alta</td>
+                    <td>Grandes empresas</td>
+                </tr>
+                <tr>
+                    <td>Comunitaria</td>
+                    <td>Compartilhado</td>
+                    <td>Medio</td>
+                    <td>Alta</td>
+                    <td>Setores especificos</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- TOPIC 4: TCO e Modelos de Cobranca -->
+    <div class="topic-card" id="topic-4">
+        <div class="topic-header" onclick="toggleTopic(4)">
+            <div class="topic-number">4</div>
+            <div class="topic-title">TCO e Modelos de Cobranca</div>
+            <button class="expand-btn" id="btn-4"><span class="arrow">&#9660;</span></button>
+        </div>
+        <div class="topic-tags">
+            <span class="tag">Questao 6</span>
+            <span class="tag blue">Custos</span>
+        </div>
+        <div class="topic-content" id="content-4">
+            <h3>&#128218; O que e TCO (Total Cost of Ownership)?</h3>
+            <p><strong>TCO</strong> e o <strong>Custo Total de Propriedade</strong> - representa <strong>todos os custos envolvidos</strong> em possuir e operar uma infraestrutura de TI, nao apenas a compra inicial.</p>
+
+            <p>O TCO inclui:</p>
+            <ul>
+                <li><strong>Custos diretos:</strong> Hardware, licencas de software, energia eletrica</li>
+                <li><strong>Custos indiretos:</strong> Equipe de TI, treinamento, manutencao</li>
+                <li><strong>Custos ocultos:</strong> Downtime, atualizacoes, refrigeracao, espaco fisico</li>
+            </ul>
+
+            <div class="highlight-box">
+                <p><strong>Na nuvem:</strong> O TCO tende a ser <strong>menor</strong> porque elimina custos de hardware, manutencao fisica, energia, espaco e equipe de data center. O provedor absorve esses custos e repassa de forma otimizada.</p>
+            </div>
+
+            <h3>&#128176; Modelo On-Demand (Sob Demanda)</h3>
+            <p>Voce paga <strong>apenas pelo que usa</strong>, sem compromisso de longo prazo.</p>
+            <ul>
+                <li><strong>Sem contrato:</strong> liga e desliga quando quiser</li>
+                <li><strong>Preco mais alto por hora/uso</strong></li>
+                <li><strong>Flexibilidade maxima</strong></li>
+            </ul>
+            <div class="info-box">
+                <p><strong>Ideal para:</strong> Cargas de trabalho imprevisiveis, testes, desenvolvimento, projetos temporarios, picos de demanda.</p>
+            </div>
+
+            <h3>&#128203; Instancias Reservadas</h3>
+            <p>Voce se <strong>compromete a usar por 1 ou 3 anos</strong> em troca de <strong>desconto significativo</strong> (ate 72% mais barato que On-Demand).</p>
+            <ul>
+                <li><strong>Compromisso de longo prazo</strong></li>
+                <li><strong>Preco muito mais baixo</strong></li>
+                <li><strong>Menos flexibilidade</strong></li>
+            </ul>
+            <div class="info-box">
+                <p><strong>Ideal para:</strong> Cargas de trabalho <strong>estaveis e previsiveis</strong>, servidores que rodam 24/7, bancos de dados de producao, aplicacoes criticas.</p>
+            </div>
+
+            <table class="comparison-table">
+                <tr>
+                    <th>Aspecto</th>
+                    <th>On-Demand</th>
+                    <th>Instancias Reservadas</th>
+                </tr>
+                <tr>
+                    <td>Compromisso</td>
+                    <td>Nenhum</td>
+                    <td>1-3 anos</td>
+                </tr>
+                <tr>
+                    <td>Custo por hora</td>
+                    <td>Mais alto</td>
+                    <td>Muito mais baixo</td>
+                </tr>
+                <tr>
+                    <td>Flexibilidade</td>
+                    <td>Total</td>
+                    <td>Limitada</td>
+                </tr>
+                <tr>
+                    <td>Melhor cenario</td>
+                    <td>Cargas variaveis, testes</td>
+                    <td>Cargas estaveis, 24/7</td>
+                </tr>
+                <tr>
+                    <td>Desconto</td>
+                    <td>0%</td>
+                    <td>Ate 72%</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- TOPIC 5: Armazenamento em Nuvem -->
+    <div class="topic-card" id="topic-5">
+        <div class="topic-header" onclick="toggleTopic(5)">
+            <div class="topic-number">5</div>
+            <div class="topic-title">Tipos de Armazenamento em Nuvem</div>
+            <button class="expand-btn" id="btn-5"><span class="arrow">&#9660;</span></button>
+        </div>
+        <div class="topic-tags">
+            <span class="tag">Questao 8</span>
+            <span class="tag purple">Armazenamento</span>
+        </div>
+        <div class="topic-content" id="content-5">
+            <h3>&#128218; Principais Tipos de Armazenamento</h3>
+
+            <h3>&#128449;&#65039; Block Storage (Armazenamento em Bloco)</h3>
+            <p>Divide os dados em <strong>blocos de tamanho fixo</strong>. Cada bloco tem um endereco unico. Funciona como um HD virtual.</p>
+            <ul>
+                <li><strong>Alta performance</strong>, baixa latencia</li>
+                <li>Ideal para <strong>bancos de dados</strong> e <strong>sistemas operacionais</strong></li>
+                <li>Ex: Amazon EBS, Azure Managed Disks</li>
+            </ul>
+
+            <h3>&#128193; File Storage (Armazenamento de Arquivos)</h3>
+            <p>Organiza dados em <strong>hierarquia de pastas</strong>, como um sistema de arquivos tradicional.</p>
+            <ul>
+                <li>Facil de usar e compartilhar</li>
+                <li>Ideal para <strong>compartilhamento de arquivos</strong> entre usuarios/servidores</li>
+                <li>Ex: Amazon EFS, Azure Files</li>
+            </ul>
+
+            <h3>&#128230; Object Storage (Armazenamento de Objetos)</h3>
+            <p>Armazena dados como <strong>objetos</strong> (dado + metadados + identificador unico). <strong>Nao tem hierarquia de pastas</strong> - tudo fica em um "balde" (bucket) flat.</p>
+            <div class="highlight-box">
+                <p><strong>Questao 8:</strong> O <strong>Object Storage</strong> e o mais adequado para armazenar <strong>grandes volumes de dados nao estruturados</strong> como imagens, videos e backups.</p>
+                <p><strong>Justificativa:</strong></p>
+                <p>- <strong>Escalabilidade praticamente ilimitada</strong></p>
+                <p>- <strong>Custo baixo</strong> para grandes volumes</p>
+                <p>- <strong>Metadados ricos</strong> para organizacao e busca</p>
+                <p>- <strong>Acesso via HTTP/API</strong> (facil integracao)</p>
+                <p>- <strong>Alta durabilidade</strong> (99,999999999% - "11 noves")</p>
+            </div>
+            <p><strong>Exemplos:</strong> Amazon S3, Google Cloud Storage, Azure Blob Storage.</p>
+
+            <table class="comparison-table">
+                <tr>
+                    <th>Tipo</th>
+                    <th>Estrutura</th>
+                    <th>Performance</th>
+                    <th>Ideal para</th>
+                </tr>
+                <tr>
+                    <td>Block</td>
+                    <td>Blocos fixos</td>
+                    <td>Muito alta</td>
+                    <td>Bancos de dados, SO</td>
+                </tr>
+                <tr>
+                    <td>File</td>
+                    <td>Pastas/arquivos</td>
+                    <td>Boa</td>
+                    <td>Compartilhamento</td>
+                </tr>
+                <tr>
+                    <td>Object</td>
+                    <td>Objetos (flat)</td>
+                    <td>Moderada</td>
+                    <td>Imagens, videos, backups</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- TOPIC 6: Escalabilidade -->
+    <div class="topic-card" id="topic-6">
+        <div class="topic-header" onclick="toggleTopic(6)">
+            <div class="topic-number">6</div>
+            <div class="topic-title">Escalabilidade Vertical e Horizontal</div>
+            <button class="expand-btn" id="btn-6"><span class="arrow">&#9660;</span></button>
+        </div>
+        <div class="topic-tags">
+            <span class="tag">Questao 10</span>
+            <span class="tag blue">Escalabilidade</span>
+        </div>
+        <div class="topic-content" id="content-6">
+            <h3>&#128218; O que e Escalabilidade?</h3>
+            <p>Escalabilidade e a <strong>capacidade de aumentar ou diminuir recursos</strong> de acordo com a demanda. Na nuvem, existem <strong>dois tipos</strong> principais.</p>
+
+            <h3>&#11014;&#65039; Escalabilidade Vertical (Scale Up / Scale Down)</h3>
+            <p>Consiste em <strong>aumentar os recursos de uma unica maquina</strong> - mais CPU, mais RAM, mais disco.</p>
+            <ul>
+                <li>A mesma maquina fica mais <strong>poderosa</strong></li>
+                <li>Mais <strong>simples</strong> de implementar</li>
+                <li>Tem <strong>limite fisico</strong> (nao da pra aumentar indefinidamente)</li>
+                <li>Pode requerer <strong>downtime</strong> para upgrade</li>
+            </ul>
+            <div class="info-box">
+                <p><strong>Exemplo pratico:</strong> Um banco de dados relacional que precisa de mais performance - voce aumenta a RAM e CPU do servidor. Ideal para aplicacoes que <strong>nao podem ser facilmente distribuidas</strong> (bancos de dados tradicionais, aplicacoes legadas).</p>
+            </div>
+
+            <div class="diagram-box">
+  VERTICAL (Scale Up):
+
+  [Servidor]  --->  [Servidor TURBINADO]
+   2 CPU              8 CPU
+   4 GB RAM           32 GB RAM
+   1 maquina          1 maquina (mesma, mais forte)
+            </div>
+
+            <h3>&#11013;&#65039; Escalabilidade Horizontal (Scale Out / Scale In)</h3>
+            <p>Consiste em <strong>adicionar mais maquinas/instancias</strong> ao sistema, distribuindo a carga entre elas.</p>
+            <ul>
+                <li>Adiciona <strong>mais servidores</strong> identicos</li>
+                <li><strong>Sem limite teorico</strong> de escalabilidade</li>
+                <li>Mais <strong>complexo</strong> (precisa de load balancer, aplicacao stateless)</li>
+                <li><strong>Sem downtime</strong> - adiciona servidores sem parar os existentes</li>
+                <li>Melhor <strong>tolerancia a falhas</strong> (se um cai, outros continuam)</li>
+            </ul>
+            <div class="info-box">
+                <p><strong>Exemplo pratico:</strong> Um site de e-commerce na Black Friday - adiciona mais servidores web para aguentar o trafego e depois remove. Ideal para <strong>aplicacoes web, microsservicos, APIs</strong>.</p>
+            </div>
+
+            <div class="diagram-box">
+  HORIZONTAL (Scale Out):
+
+                        [Servidor 1]
+                       /
+  [Load Balancer] --- [Servidor 2]
+                       \
+                        [Servidor 3]
+
+  Mais demanda? Adiciona [Servidor 4], [Servidor 5]...
+            </div>
+
+            <table class="comparison-table">
+                <tr>
+                    <th>Aspecto</th>
+                    <th>Vertical</th>
+                    <th>Horizontal</th>
+                </tr>
+                <tr>
+                    <td>Como escala</td>
+                    <td>Mais recursos na mesma maquina</td>
+                    <td>Mais maquinas</td>
+                </tr>
+                <tr>
+                    <td>Limite</td>
+                    <td>Limitado pelo hardware</td>
+                    <td>Praticamente ilimitado</td>
+                </tr>
+                <tr>
+                    <td>Complexidade</td>
+                    <td>Simples</td>
+                    <td>Complexo</td>
+                </tr>
+                <tr>
+                    <td>Downtime</td>
+                    <td>Pode precisar</td>
+                    <td>Sem downtime</td>
+                </tr>
+                <tr>
+                    <td>Tolerancia a falhas</td>
+                    <td>Baixa (ponto unico)</td>
+                    <td>Alta (redundancia)</td>
+                </tr>
+                <tr>
+                    <td>Exemplo</td>
+                    <td>Banco de dados</td>
+                    <td>Servidores web</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+</div> <!-- end study section -->
+
+
+<!-- ==================== MAP SECTION ==================== -->
+<div class="section" id="section-map">
+    <h2 style="text-align:center; margin-bottom:2rem; font-size:1.5rem;">Mapa Mental - Visao Geral</h2>
+    <div class="mindmap-container">
+        <div class="mindmap-card">
+            <h3>&#9729;&#65039; Modelos de Servico</h3>
+            <div class="mindmap-item"><div class="mindmap-dot"></div><div><strong>IaaS</strong> - Infraestrutura (EC2, VMs). Cliente gerencia SO, middleware, app.</div></div>
+            <div class="mindmap-item"><div class="mindmap-dot blue"></div><div><strong>PaaS</strong> - Plataforma (Heroku). Cliente so gerencia app e dados.</div></div>
+            <div class="mindmap-item"><div class="mindmap-dot purple"></div><div><strong>SaaS</strong> - Software pronto (Gmail). Cliente apenas usa.</div></div>
+            <div class="mindmap-item"><div class="mindmap-dot green"></div><div>Quanto mais "as a Service", <strong>menos responsabilidade</strong> do cliente.</div></div>
+        </div>
+
+        <div class="mindmap-card">
+            <h3>&#128274; Modelos de Implantacao</h3>
+            <div class="mindmap-item"><div class="mindmap-dot"></div><div><strong>Publica</strong> - compartilhada, barata, escalavel</div></div>
+            <div class="mindmap-item"><div class="mindmap-dot blue"></div><div><strong>Privada</strong> - exclusiva, segura, compliance (ex: governo)</div></div>
+            <div class="mindmap-item"><div class="mindmap-dot purple"></div><div><strong>Hibrida</strong> - publica + on-premise, flexivel</div></div>
+            <div class="mindmap-item"><div class="mindmap-dot green"></div><div><strong>Comunitaria</strong> - compartilhada entre organizacoes similares</div></div>
+        </div>
+
+        <div class="mindmap-card">
+            <h3>&#9889; Edge Computing</h3>
+            <div class="mindmap-item"><div class="mindmap-dot"></div><div>Processa dados <strong>perto da origem</strong></div></div>
+            <div class="mindmap-item"><div class="mindmap-dot blue"></div><div><strong>Reduz latencia</strong> - critico para tempo real</div></div>
+            <div class="mindmap-item"><div class="mindmap-dot purple"></div><div><strong>Economiza largura de banda</strong> - filtra dados localmente</div></div>
+            <div class="mindmap-item"><div class="mindmap-dot green"></div><div><strong>Complementa</strong> a nuvem, nao substitui</div></div>
+        </div>
+
+        <div class="mindmap-card">
+            <h3>&#128176; TCO e Custos</h3>
+            <div class="mindmap-item"><div class="mindmap-dot"></div><div><strong>TCO</strong> = custo total (hardware + energia + equipe + manutencao...)</div></div>
+            <div class="mindmap-item"><div class="mindmap-dot blue"></div><div><strong>On-Demand</strong> - paga por uso, sem contrato, preco mais alto</div></div>
+            <div class="mindmap-item"><div class="mindmap-dot purple"></div><div><strong>Reservadas</strong> - compromisso 1-3 anos, ate 72% desconto</div></div>
+            <div class="mindmap-item"><div class="mindmap-dot green"></div><div>Nuvem reduz TCO eliminando custos ocultos</div></div>
+        </div>
+
+        <div class="mindmap-card">
+            <h3>&#128230; Armazenamento</h3>
+            <div class="mindmap-item"><div class="mindmap-dot"></div><div><strong>Block</strong> - blocos fixos, alta performance (bancos de dados)</div></div>
+            <div class="mindmap-item"><div class="mindmap-dot blue"></div><div><strong>File</strong> - pastas hierarquicas (compartilhamento)</div></div>
+            <div class="mindmap-item"><div class="mindmap-dot purple"></div><div><strong>Object</strong> - objetos flat, escalavel (imagens, videos, backups)</div></div>
+            <div class="mindmap-item"><div class="mindmap-dot green"></div><div>Object Storage = melhor para dados nao estruturados</div></div>
+        </div>
+
+        <div class="mindmap-card">
+            <h3>&#128200; Escalabilidade</h3>
+            <div class="mindmap-item"><div class="mindmap-dot"></div><div><strong>Vertical</strong> - mais recursos na MESMA maquina (scale up)</div></div>
+            <div class="mindmap-item"><div class="mindmap-dot blue"></div><div><strong>Horizontal</strong> - MAIS maquinas (scale out)</div></div>
+            <div class="mindmap-item"><div class="mindmap-dot purple"></div><div>Vertical = simples mas limitada; Horizontal = complexa mas ilimitada</div></div>
+            <div class="mindmap-item"><div class="mindmap-dot green"></div><div>Vertical p/ banco de dados; Horizontal p/ servidores web</div></div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ==================== QUIZ SECTION ==================== -->
+<div class="section" id="section-quiz">
+    <div class="quiz-container" id="quizContainer"></div>
+</div>
+
+
+<!-- ==================== FLASHCARDS SECTION ==================== -->
+<div class="section" id="section-flashcards">
+    <div class="flashcard-container" id="flashcardContainer"></div>
+</div>
+
+
+<!-- ==================== PRACTICE SECTION ==================== -->
+<div class="section" id="section-practice">
+    <p style="text-align:center; color:var(--text-muted); margin-bottom:2rem;">Escreva suas respostas como se fosse a prova real. Depois confira com a resposta modelo.</p>
+    <div class="practice-container" id="practiceContainer"></div>
+</div>
+
+
+<!-- ==================== CHECKLIST SECTION ==================== -->
+<div class="section" id="section-checklist">
+    <h2 style="text-align:center; margin-bottom:2rem; font-size:1.5rem;">Checklist de Estudo</h2>
+    <p style="text-align:center; color:var(--text-muted); margin-bottom:2rem;">Marque os topicos que voce ja domina. Seu progresso e salvo automaticamente.</p>
+
+    <div class="checklist-section">
+        <div class="checklist-title">&#9729;&#65039; Modelos de Servico (IaaS, PaaS, SaaS)</div>
+        <div class="checklist-item"><div class="checklist-checkbox" data-check="c1" onclick="toggleCheck(this)"></div><div class="checklist-text">Sei explicar a diferenca entre IaaS, PaaS e SaaS</div></div>
+        <div class="checklist-item"><div class="checklist-checkbox" data-check="c2" onclick="toggleCheck(this)"></div><div class="checklist-text">Sei a divisao de responsabilidades de cada modelo</div></div>
+        <div class="checklist-item"><div class="checklist-checkbox" data-check="c3" onclick="toggleCheck(this)"></div><div class="checklist-text">Consigo explicar a vantagem do PaaS para devs vs IaaS</div></div>
+        <div class="checklist-item"><div class="checklist-checkbox" data-check="c4" onclick="toggleCheck(this)"></div><div class="checklist-text">Sei citar 2 componentes que o provedor gerencia no PaaS</div></div>
+        <div class="checklist-item"><div class="checklist-checkbox" data-check="c5" onclick="toggleCheck(this)"></div><div class="checklist-text">Sei dar exemplos reais de cada modelo</div></div>
+    </div>
+
+    <div class="checklist-section">
+        <div class="checklist-title">&#9889; Edge Computing</div>
+        <div class="checklist-item"><div class="checklist-checkbox" data-check="c6" onclick="toggleCheck(this)"></div><div class="checklist-text">Sei o conceito de Edge Computing e sua relacao com a nuvem</div></div>
+        <div class="checklist-item"><div class="checklist-checkbox" data-check="c7" onclick="toggleCheck(this)"></div><div class="checklist-text">Sei explicar como Edge reduz latencia</div></div>
+        <div class="checklist-item"><div class="checklist-checkbox" data-check="c8" onclick="toggleCheck(this)"></div><div class="checklist-text">Sei explicar como Edge economiza largura de banda</div></div>
+        <div class="checklist-item"><div class="checklist-checkbox" data-check="c9" onclick="toggleCheck(this)"></div><div class="checklist-text">Sei dar exemplos de aplicacoes criticas (tempo real)</div></div>
+    </div>
+
+    <div class="checklist-section">
+        <div class="checklist-title">&#128274; Modelos de Implantacao</div>
+        <div class="checklist-item"><div class="checklist-checkbox" data-check="c10" onclick="toggleCheck(this)"></div><div class="checklist-text">Sei diferenciar nuvem publica, privada, hibrida e comunitaria</div></div>
+        <div class="checklist-item"><div class="checklist-checkbox" data-check="c11" onclick="toggleCheck(this)"></div><div class="checklist-text">Sei que nuvem privada e ideal para governo/compliance</div></div>
+        <div class="checklist-item"><div class="checklist-checkbox" data-check="c12" onclick="toggleCheck(this)"></div><div class="checklist-text">Sei explicar nuvem hibrida e suas vantagens</div></div>
+    </div>
+
+    <div class="checklist-section">
+        <div class="checklist-title">&#128176; TCO e Modelos de Cobranca</div>
+        <div class="checklist-item"><div class="checklist-checkbox" data-check="c13" onclick="toggleCheck(this)"></div><div class="checklist-text">Sei explicar TCO e o que ele inclui</div></div>
+        <div class="checklist-item"><div class="checklist-checkbox" data-check="c14" onclick="toggleCheck(this)"></div><div class="checklist-text">Sei diferenciar On-Demand de Instancias Reservadas</div></div>
+        <div class="checklist-item"><div class="checklist-checkbox" data-check="c15" onclick="toggleCheck(this)"></div><div class="checklist-text">Sei quando usar cada modelo de cobranca</div></div>
+    </div>
+
+    <div class="checklist-section">
+        <div class="checklist-title">&#128230; Armazenamento em Nuvem</div>
+        <div class="checklist-item"><div class="checklist-checkbox" data-check="c16" onclick="toggleCheck(this)"></div><div class="checklist-text">Sei diferenciar Block, File e Object Storage</div></div>
+        <div class="checklist-item"><div class="checklist-checkbox" data-check="c17" onclick="toggleCheck(this)"></div><div class="checklist-text">Sei que Object Storage e ideal para dados nao estruturados</div></div>
+        <div class="checklist-item"><div class="checklist-checkbox" data-check="c18" onclick="toggleCheck(this)"></div><div class="checklist-text">Sei justificar por que Object Storage e o melhor para isso</div></div>
+    </div>
+
+    <div class="checklist-section">
+        <div class="checklist-title">&#128200; Escalabilidade</div>
+        <div class="checklist-item"><div class="checklist-checkbox" data-check="c19" onclick="toggleCheck(this)"></div><div class="checklist-text">Sei explicar escalabilidade vertical vs horizontal</div></div>
+        <div class="checklist-item"><div class="checklist-checkbox" data-check="c20" onclick="toggleCheck(this)"></div><div class="checklist-text">Sei dar exemplos praticos de quando usar cada uma</div></div>
+        <div class="checklist-item"><div class="checklist-checkbox" data-check="c21" onclick="toggleCheck(this)"></div><div class="checklist-text">Sei as vantagens e limitacoes de cada tipo</div></div>
+    </div>
+</div>
+
+
+</div> <!-- end main-content -->
+
+<div class="footer">
+    CloudStudy N1 - Revisao Computacao em Nuvem | Bons estudos!
+</div>
+
+<script>
+// ===== NAVIGATION =====
+const sections = document.querySelectorAll('.section');
+const navLinks = document.querySelectorAll('.nav-links a, .mode-btn, .mobile-nav-btn');
+
+function switchSection(sectionId) {
+    sections.forEach(s => s.classList.remove('active'));
+    document.getElementById('section-' + sectionId).classList.add('active');
+
+    document.querySelectorAll('.nav-links a').forEach(l => l.classList.remove('active'));
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.mobile-nav-btn').forEach(b => b.classList.remove('active'));
+
+    document.querySelectorAll(`[data-section="${sectionId}"]`).forEach(el => el.classList.add('active'));
+}
+
+navLinks.forEach(link => {
+    link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const section = link.getAttribute('data-section');
+        if (section) switchSection(section);
+    });
+});
+
+// ===== TOPIC TOGGLE =====
+function toggleTopic(id) {
+    const content = document.getElementById('content-' + id);
+    const btn = document.getElementById('btn-' + id);
+    content.classList.toggle('open');
+    btn.classList.toggle('open');
+}
+
+// ===== CHECKLIST =====
+function toggleCheck(el) {
+    const key = el.getAttribute('data-check');
+    el.classList.toggle('checked');
+    const textEl = el.nextElementSibling;
+    textEl.classList.toggle('checked-text');
+
+    // Save to localStorage
+    const checks = JSON.parse(localStorage.getItem('cloudStudyChecks') || '{}');
+    checks[key] = el.classList.contains('checked');
+    localStorage.setItem('cloudStudyChecks', JSON.stringify(checks));
+    updateProgress();
+}
+
+function loadChecks() {
+    const checks = JSON.parse(localStorage.getItem('cloudStudyChecks') || '{}');
+    for (const [key, val] of Object.entries(checks)) {
+        if (val) {
+            const el = document.querySelector(`[data-check="${key}"]`);
+            if (el) {
+                el.classList.add('checked');
+                el.nextElementSibling.classList.add('checked-text');
+            }
+        }
+    }
+    updateProgress();
+}
+
+function updateProgress() {
+    const total = document.querySelectorAll('.checklist-checkbox').length;
+    const checked = document.querySelectorAll('.checklist-checkbox.checked').length;
+    const pct = total ? Math.round((checked / total) * 100) : 0;
+    document.getElementById('progressBar').style.width = pct + '%';
+}
+
+// ===== QUIZ =====
+const quizQuestions = [
+    {
+        q: "Qual e a principal vantagem do PaaS sobre o IaaS para desenvolvedores?",
+        options: [
+            "Maior controle sobre o hardware",
+            "Nao precisa gerenciar infraestrutura, focando apenas no codigo",
+            "Custo mais alto garante melhor qualidade",
+            "Permite acesso direto ao hardware fisico"
+        ],
+        correct: 1,
+        explanation: "No PaaS, o provedor gerencia a infraestrutura (SO, middleware, runtime), permitindo que os desenvolvedores foquem exclusivamente no desenvolvimento e implantacao de aplicacoes, aumentando a produtividade."
+    },
+    {
+        q: "No modelo PaaS, quais destes componentes sao de responsabilidade TOTAL do provedor?",
+        options: [
+            "Aplicacao e dados",
+            "Apenas o hardware fisico",
+            "Sistema operacional e middleware/runtime",
+            "Apenas a rede e virtualizacao"
+        ],
+        correct: 2,
+        explanation: "No PaaS, alem do hardware e virtualizacao (que ja sao do provedor no IaaS), o provedor tambem gerencia o Sistema Operacional e o Middleware/Runtime. O cliente so cuida da aplicacao e dos dados."
+    },
+    {
+        q: "Como o Edge Computing reduz a latencia?",
+        options: [
+            "Usando cabos de fibra otica mais rapidos",
+            "Aumentando a velocidade dos servidores centrais",
+            "Processando dados mais perto de onde sao gerados",
+            "Comprimindo os dados antes de enviar para a nuvem"
+        ],
+        correct: 2,
+        explanation: "O Edge Computing processa dados na 'borda' da rede, perto da origem. Os dados nao precisam percorrer longas distancias ate um data center central, resultando em respostas praticamente instantaneas."
+    },
+    {
+        q: "Como o Edge Computing ajuda a conservar a largura de banda?",
+        options: [
+            "Bloqueia trafego indesejado na rede",
+            "Filtra e processa dados localmente, enviando apenas o relevante para a nuvem",
+            "Aumenta a capacidade dos cabos de rede",
+            "Usa compressao de dados em tempo real"
+        ],
+        correct: 1,
+        explanation: "O Edge Computing filtra e processa dados localmente, enviando apenas informacoes relevantes para a nuvem. Ex: cameras de seguranca processam video localmente e enviam apenas alertas, em vez de transmitir todo o video."
+    },
+    {
+        q: "No IaaS, qual e a responsabilidade do CLIENTE?",
+        options: [
+            "Apenas usar o software pronto",
+            "Gerenciar hardware fisico e data center",
+            "Gerenciar SO, middleware, runtime, aplicacao e dados",
+            "Apenas a aplicacao e os dados"
+        ],
+        correct: 2,
+        explanation: "No IaaS, o provedor cuida do hardware e virtualizacao. O cliente e responsavel por SO, middleware, runtime, aplicacao e dados. Isso da maximo controle, mas exige mais responsabilidade tecnica."
+    },
+    {
+        q: "Qual modelo de implantacao e ideal para uma empresa governamental que precisa manter dados em sua propria infraestrutura?",
+        options: [
+            "Nuvem Publica",
+            "Nuvem Hibrida",
+            "Nuvem Privada",
+            "Nuvem Comunitaria"
+        ],
+        correct: 2,
+        explanation: "A Nuvem Privada mantem dados dentro da propria estrutura fisica da organizacao (atendendo exigencias legais), enquanto oferece virtualizacao, automacao e elasticidade tipicos da computacao em nuvem."
+    },
+    {
+        q: "O que e TCO (Total Cost of Ownership)?",
+        options: [
+            "Apenas o custo de compra do hardware",
+            "O custo mensal de assinatura da nuvem",
+            "O custo total incluindo hardware, energia, equipe, manutencao e custos ocultos",
+            "O custo de licenca do software"
+        ],
+        correct: 2,
+        explanation: "TCO e o Custo Total de Propriedade, incluindo custos diretos (hardware, licencas), indiretos (equipe, treinamento) e ocultos (downtime, energia, refrigeracao, espaco fisico)."
+    },
+    {
+        q: "Quando e mais vantajoso usar Instancias Reservadas em vez de On-Demand?",
+        options: [
+            "Para testes e projetos temporarios",
+            "Para cargas de trabalho imprevisiveis",
+            "Para cargas estaveis e previsiveis que rodam 24/7",
+            "Para picos de demanda sazonais"
+        ],
+        correct: 2,
+        explanation: "Instancias Reservadas oferecem ate 72% de desconto com compromisso de 1-3 anos. Sao ideais para cargas estaveis e previsiveis como servidores de producao 24/7. On-Demand e melhor para cargas variaveis e testes."
+    },
+    {
+        q: "Qual tipo de armazenamento e mais adequado para grandes volumes de dados nao estruturados (imagens, videos, backups)?",
+        options: [
+            "Block Storage",
+            "File Storage",
+            "Object Storage",
+            "Cache Storage"
+        ],
+        correct: 2,
+        explanation: "Object Storage oferece escalabilidade praticamente ilimitada, baixo custo para grandes volumes, metadados ricos, acesso via HTTP/API e alta durabilidade (99,999999999%). Ideal para dados nao estruturados."
+    },
+    {
+        q: "Qual a diferenca entre escalabilidade vertical e horizontal?",
+        options: [
+            "Vertical adiciona mais maquinas; horizontal melhora a mesma maquina",
+            "Vertical melhora a mesma maquina (mais CPU/RAM); horizontal adiciona mais maquinas",
+            "Ambas fazem a mesma coisa, apenas nomes diferentes",
+            "Vertical e para armazenamento; horizontal e para processamento"
+        ],
+        correct: 1,
+        explanation: "Escalabilidade Vertical (Scale Up) = mais recursos na mesma maquina. Escalabilidade Horizontal (Scale Out) = mais maquinas distribuindo a carga. Vertical e simples mas limitada; horizontal e complexa mas praticamente ilimitada."
+    },
+    {
+        q: "Qual modelo combina nuvem publica com infraestrutura local (on-premise) permitindo integracao entre ambientes?",
+        options: [
+            "Nuvem Publica",
+            "Nuvem Privada",
+            "Nuvem Hibrida",
+            "Nuvem Comunitaria"
+        ],
+        correct: 2,
+        explanation: "A Nuvem Hibrida combina nuvem publica e infraestrutura local, permitindo integracao e troca de dados entre os ambientes. Oferece flexibilidade, otimizacao de custos e compliance."
+    },
+    {
+        q: "Qual modelo de servico permite ao usuario usar software pronto sem gerenciar NADA da infraestrutura?",
+        options: [
+            "IaaS",
+            "PaaS",
+            "SaaS",
+            "FaaS"
+        ],
+        correct: 2,
+        explanation: "SaaS (Software as a Service) - o provedor gerencia tudo (hardware, SO, middleware, aplicacao). O usuario apenas utiliza o software. Exemplos: Gmail, Google Docs, Salesforce."
+    },
+    {
+        q: "Em qual cenario a escalabilidade VERTICAL e mais adequada?",
+        options: [
+            "Site de e-commerce na Black Friday",
+            "Banco de dados relacional que precisa de mais performance",
+            "API com milhoes de requisicoes distribuidas",
+            "Microsservicos com load balancer"
+        ],
+        correct: 1,
+        explanation: "Escalabilidade vertical e ideal para aplicacoes que nao podem ser facilmente distribuidas, como bancos de dados relacionais tradicionais. Voce simplesmente aumenta CPU e RAM do servidor existente."
+    },
+    {
+        q: "O Edge Computing SUBSTITUI a computacao em nuvem?",
+        options: [
+            "Sim, e uma evolucao que torna a nuvem obsoleta",
+            "Nao, ele COMPLEMENTA a nuvem, processando localmente e enviando resumos para a nuvem",
+            "Sim, pois processa tudo localmente sem necessidade de nuvem",
+            "Depende do tamanho da empresa"
+        ],
+        correct: 1,
+        explanation: "Edge Computing NAO substitui a nuvem - ele a complementa. Dados processados na borda podem ser enviados para a nuvem para armazenamento de longo prazo, analises complexas e gerenciamento centralizado."
+    },
+    {
+        q: "Qual a principal vantagem da escalabilidade horizontal sobre a vertical?",
+        options: [
+            "E mais simples de implementar",
+            "Nao precisa de load balancer",
+            "Praticamente nao tem limite e oferece melhor tolerancia a falhas",
+            "E mais barata sempre"
+        ],
+        correct: 2,
+        explanation: "A escalabilidade horizontal nao tem limite teorico (pode adicionar servidores infinitamente) e oferece melhor tolerancia a falhas (se um servidor cai, outros continuam). Porem, e mais complexa de implementar."
+    }
+];
+
+let currentQuiz = 0;
+let quizAnswers = [];
+let quizSubmitted = false;
+
+function renderQuiz() {
+    if (currentQuiz >= quizQuestions.length) {
+        showQuizResults();
+        return;
+    }
+
+    const q = quizQuestions[currentQuiz];
+    const letters = ['A', 'B', 'C', 'D'];
+    const container = document.getElementById('quizContainer');
+
+    container.innerHTML = `
+        <div class="quiz-progress">
+            <div class="quiz-progress-text">Questao ${currentQuiz + 1} de ${quizQuestions.length}</div>
+            <div class="quiz-progress-bar">
+                <div class="quiz-progress-fill" style="width:${((currentQuiz) / quizQuestions.length) * 100}%"></div>
+            </div>
+        </div>
+        <div class="quiz-card">
+            <div class="quiz-question-number">Questao ${currentQuiz + 1}</div>
+            <div class="quiz-question">${q.q}</div>
+            <div class="quiz-options">
+                ${q.options.map((opt, i) => `
+                    <div class="quiz-option" data-letter="${letters[i]}" data-index="${i}" onclick="selectQuizOption(${i})">
+                        ${opt}
+                    </div>
+                `).join('')}
+            </div>
+            <div class="quiz-explanation" id="quizExplanation">${q.explanation}</div>
+            <div class="quiz-actions">
+                <button class="quiz-btn quiz-btn-secondary" onclick="confirmQuizAnswer()" id="confirmBtn" disabled>Confirmar</button>
+                <button class="quiz-btn quiz-btn-primary" onclick="nextQuizQuestion()" id="nextBtn" style="display:none">Proxima &#8594;</button>
+            </div>
+        </div>
+    `;
+}
+
+let selectedOption = -1;
+
+function selectQuizOption(index) {
+    if (quizSubmitted) return;
+    selectedOption = index;
+    document.querySelectorAll('.quiz-option').forEach((opt, i) => {
+        opt.classList.toggle('selected', i === index);
+    });
+    document.getElementById('confirmBtn').disabled = false;
+}
+
+function confirmQuizAnswer() {
+    if (selectedOption === -1 || quizSubmitted) return;
+    quizSubmitted = true;
+
+    const q = quizQuestions[currentQuiz];
+    const options = document.querySelectorAll('.quiz-option');
+
+    options.forEach((opt, i) => {
+        opt.classList.add('disabled');
+        if (i === q.correct) opt.classList.add('correct');
+        if (i === selectedOption && i !== q.correct) opt.classList.add('wrong');
+    });
+
+    quizAnswers.push(selectedOption === q.correct);
+    document.getElementById('quizExplanation').classList.add('show');
+    document.getElementById('confirmBtn').style.display = 'none';
+    document.getElementById('nextBtn').style.display = 'inline-block';
+}
+
+function nextQuizQuestion() {
+    currentQuiz++;
+    quizSubmitted = false;
+    selectedOption = -1;
+    renderQuiz();
+}
+
+function showQuizResults() {
+    const correct = quizAnswers.filter(a => a).length;
+    const total = quizAnswers.length;
+    const pct = Math.round((correct / total) * 100);
+
+    let message = '';
+    if (pct >= 90) message = 'Excelente! Voce esta pronto para a prova!';
+    else if (pct >= 70) message = 'Muito bom! Revise os topicos que errou.';
+    else if (pct >= 50) message = 'Razoavel. Estude mais os topicos com erro.';
+    else message = 'Precisa estudar mais. Revise o conteudo e tente novamente!';
+
+    // Save best score
+    const best = localStorage.getItem('quizBestScore') || 0;
+    if (pct > best) {
+        localStorage.setItem('quizBestScore', pct);
+    }
+    document.getElementById('quizBestScore').textContent = Math.max(pct, best) + '%';
+
+    const container = document.getElementById('quizContainer');
+    container.innerHTML = `
+        <div class="quiz-card">
+            <div class="quiz-results">
+                <div class="results-score">${pct}%</div>
+                <div class="results-message">${message}</div>
+                <div class="results-details">
+                    <div class="result-item">
+                        <div class="result-item-value green">${correct}</div>
+                        <div class="result-item-label">Corretas</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-item-value red">${total - correct}</div>
+                        <div class="result-item-label">Erradas</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-item-value">${total}</div>
+                        <div class="result-item-label">Total</div>
+                    </div>
+                </div>
+                <button class="quiz-btn quiz-btn-primary" onclick="restartQuiz()">Tentar Novamente</button>
+            </div>
+        </div>
+    `;
+}
+
+function restartQuiz() {
+    currentQuiz = 0;
+    quizAnswers = [];
+    quizSubmitted = false;
+    selectedOption = -1;
+    // Shuffle questions
+    quizQuestions.sort(() => Math.random() - 0.5);
+    renderQuiz();
+}
+
+// ===== FLASHCARDS =====
+const flashcards = [
+    { front: "O que e IaaS?", back: "Infrastructure as a Service - fornece infraestrutura virtualizada (servidores, armazenamento, rede). Cliente gerencia SO, middleware, runtime, app e dados. Ex: AWS EC2." },
+    { front: "O que e PaaS?", back: "Platform as a Service - plataforma completa para desenvolvimento. Provedor gerencia SO, middleware, runtime. Cliente so gerencia app e dados. Ex: Heroku, Google App Engine." },
+    { front: "O que e SaaS?", back: "Software as a Service - software pronto para uso. Provedor gerencia TUDO. Cliente apenas usa. Ex: Gmail, Google Docs, Salesforce." },
+    { front: "Vantagem do PaaS sobre IaaS para devs?", back: "Devs nao precisam gerenciar infraestrutura (SO, middleware, patches). Focam apenas no codigo. Resultado: maior produtividade e menor time-to-market." },
+    { front: "2 componentes de responsabilidade do provedor no PaaS?", back: "1) Sistema Operacional 2) Middleware/Runtime. (Alem do hardware e virtualizacao que ja sao do provedor no IaaS)" },
+    { front: "O que e Edge Computing?", back: "Computacao de Borda - processa dados PERTO de onde sao gerados, em vez de enviar tudo para a nuvem central. Complementa (nao substitui) a nuvem." },
+    { front: "Como Edge Computing reduz latencia?", back: "Dados nao precisam ir ate um data center distante. Processamento ocorre localmente ou em servidores proximos. Critico para veiculos autonomos, cirurgias roboticas, IoT." },
+    { front: "Como Edge economiza largura de banda?", back: "Filtra e processa dados localmente, enviando apenas o relevante para a nuvem. Ex: cameras enviam so alertas, nao o video inteiro." },
+    { front: "O que e Nuvem Privada?", back: "Infraestrutura exclusiva para UMA organizacao. Pode ser on-premise. Ideal para governo/compliance que precisa de dados em infraestrutura propria com virtualizacao." },
+    { front: "O que e Nuvem Hibrida?", back: "Combina nuvem publica + infraestrutura local (on-premise). Permite integracao e troca de dados entre ambientes. Vantagens: flexibilidade, otimizacao de custos, compliance." },
+    { front: "O que e TCO?", back: "Total Cost of Ownership = custo total de possuir e operar TI. Inclui: hardware, energia, equipe, treinamento, manutencao, downtime, refrigeracao, espaco fisico. Nuvem reduz TCO." },
+    { front: "On-Demand vs Instancias Reservadas?", back: "On-Demand: paga por uso, sem contrato, preco maior. Bom para cargas variaveis/testes. Reservadas: compromisso 1-3 anos, ate 72% desconto. Bom para cargas estaveis 24/7." },
+    { front: "Qual armazenamento para dados nao estruturados?", back: "Object Storage. Escalabilidade ilimitada, custo baixo, metadados ricos, acesso via HTTP. Ideal para imagens, videos, backups. Ex: Amazon S3." },
+    { front: "3 tipos de armazenamento em nuvem?", back: "1) Block Storage - blocos fixos, alta performance (bancos de dados). 2) File Storage - pastas hierarquicas (compartilhamento). 3) Object Storage - objetos flat (dados nao estruturados)." },
+    { front: "Escalabilidade Vertical?", back: "Scale Up - aumentar recursos da MESMA maquina (mais CPU, RAM). Simples mas limitada. Pode precisar de downtime. Ex: upgrade do servidor de banco de dados." },
+    { front: "Escalabilidade Horizontal?", back: "Scale Out - adicionar MAIS maquinas. Praticamente ilimitada. Sem downtime. Melhor tolerancia a falhas. Mais complexa (precisa load balancer). Ex: servidores web." },
+    { front: "Divisao de responsabilidade no IaaS?", back: "Provedor: hardware fisico, data center, rede fisica, virtualizacao. Cliente: SO, middleware, runtime, aplicacao, dados. Maximo controle e flexibilidade para o cliente." },
+    { front: "Nuvem Publica vs Privada?", back: "Publica: compartilhada, barata, escalavel, menos controle. Privada: exclusiva, cara, segura, controle total, compliance. Publica para startups; Privada para governo/bancos." },
+];
+
+let currentFlashcard = 0;
+let flashcardOrder = [];
+
+function initFlashcards() {
+    flashcardOrder = flashcards.map((_, i) => i);
+    renderFlashcard();
+}
+
+function renderFlashcard() {
+    const idx = flashcardOrder[currentFlashcard];
+    const card = flashcards[idx];
+    const container = document.getElementById('flashcardContainer');
+
+    container.innerHTML = `
+        <div class="flashcard-counter">${currentFlashcard + 1} / ${flashcards.length}</div>
+        <div class="flashcard" id="flashcard" onclick="this.classList.toggle('flipped')">
+            <div class="flashcard-inner">
+                <div class="flashcard-front">
+                    <div class="flashcard-label">PERGUNTA</div>
+                    <div class="flashcard-text">${card.front}</div>
+                    <div class="flashcard-hint">Clique para virar</div>
+                </div>
+                <div class="flashcard-back">
+                    <div class="flashcard-label">RESPOSTA</div>
+                    <div class="flashcard-text">${card.back}</div>
+                    <div class="flashcard-hint">Clique para voltar</div>
+                </div>
+            </div>
+        </div>
+        <div class="flashcard-nav">
+            <button class="flashcard-nav-btn" onclick="prevFlashcard()" ${currentFlashcard === 0 ? 'disabled style="opacity:0.3"' : ''}>&#8592; Anterior</button>
+            <button class="flashcard-shuffle" onclick="shuffleFlashcards()">Embaralhar</button>
+            <button class="flashcard-nav-btn" onclick="nextFlashcard()" ${currentFlashcard === flashcards.length - 1 ? 'disabled style="opacity:0.3"' : ''}>Proxima &#8594;</button>
+        </div>
+    `;
+}
+
+function nextFlashcard() {
+    if (currentFlashcard < flashcards.length - 1) {
+        currentFlashcard++;
+        renderFlashcard();
+    }
+}
+
+function prevFlashcard() {
+    if (currentFlashcard > 0) {
+        currentFlashcard--;
+        renderFlashcard();
+    }
+}
+
+function shuffleFlashcards() {
+    flashcardOrder.sort(() => Math.random() - 0.5);
+    currentFlashcard = 0;
+    renderFlashcard();
+}
+
+// ===== PRACTICE =====
+const practiceQuestions = [
+    {
+        label: "Questao 1",
+        question: "Explique qual e a principal vantagem do modelo PaaS para a equipe de desenvolvedores em comparacao ao modelo IaaS. Cite dois componentes da infraestrutura que passam a ser de responsabilidade total do provedor de nuvem no PaaS.",
+        answer: "<strong>Vantagem principal:</strong> No PaaS, a equipe de desenvolvimento nao precisa se preocupar com o gerenciamento de infraestrutura (servidores, SO, middleware, patches de seguranca). Isso permite foco total no codigo e na implantacao da aplicacao, aumentando a produtividade e reduzindo o time-to-market.<br><br><strong>Dois componentes sob responsabilidade do provedor no PaaS:</strong><br>1) <strong>Sistema Operacional</strong> - instalacao, configuracao e atualizacoes<br>2) <strong>Middleware/Runtime</strong> - ambiente de execucao e ferramentas intermediarias"
+    },
+    {
+        label: "Questao 2",
+        question: "Explique como o Edge Computing atua no vetor da Latencia e por que isso e critico para tempo real. Como o uso da borda auxilia na conservacao da Largura de Banda?",
+        answer: "<strong>Latencia:</strong> O Edge Computing processa dados proximo a onde sao gerados, eliminando a necessidade de enviar dados a data centers distantes. Isso reduz drasticamente o tempo de resposta. E critico para tempo real porque sistemas como veiculos autonomos, cirurgias roboticas e automacao industrial nao podem tolerar atrasos - milissegundos podem significar acidentes ou falhas graves.<br><br><strong>Largura de Banda:</strong> A borda filtra e processa dados localmente, enviando apenas informacoes relevantes para a nuvem. Isso reduz o volume de trafego na rede, evita congestionamento e diminui custos de transferencia. Ex: cameras de seguranca processam video localmente e enviam apenas alertas."
+    },
+    {
+        label: "Questao 3",
+        question: "Explique como funciona o modelo IaaS, destacando a divisao de responsabilidades entre provedor e cliente, e o nivel de controle e flexibilidade.",
+        answer: "<strong>IaaS (Infrastructure as a Service)</strong> fornece infraestrutura virtualizada basica.<br><br><strong>Responsabilidade do provedor:</strong> Hardware fisico, data center, rede fisica e virtualizacao.<br><br><strong>Responsabilidade do cliente:</strong> Sistema operacional, middleware, runtime, aplicacao e dados.<br><br><strong>Controle e flexibilidade:</strong> O IaaS oferece o <strong>maximo nivel de controle</strong> entre os modelos de servico. O cliente pode escolher e configurar o SO, instalar qualquer software, definir regras de rede e personalizar completamente o ambiente. Essa flexibilidade e ideal para empresas com requisitos especificos ou equipes de TI capacitadas."
+    },
+    {
+        label: "Questao 4",
+        question: "Uma empresa governamental precisa manter dados em sua propria infraestrutura mas quer usar virtualizacao e automacao de nuvem. Qual modelo de implantacao atende esse cenario? Justifique.",
+        answer: "O modelo ideal e a <strong>Nuvem Privada</strong>.<br><br><strong>Justificativa:</strong> A nuvem privada mantém a infraestrutura fisicamente dentro da organizacao (on-premise), atendendo exigencias legais e regulatorias de que os dados estejam sob controle direto do governo. Ao mesmo tempo, oferece recursos tipicos da computacao em nuvem como virtualizacao, automacao, provisionamento sob demanda e elasticidade. Isso permite que a empresa governamental tenha os beneficios da nuvem (agilidade, eficiencia, padronizacao) sem abrir mao do controle total sobre seus dados e infraestrutura."
+    },
+    {
+        label: "Questao 5",
+        question: "Descreva o modelo de servico que permite aos devs focarem exclusivamente no desenvolvimento sem gerenciar infraestrutura. Explique como contribui para a produtividade.",
+        answer: "O modelo e o <strong>PaaS (Platform as a Service)</strong>.<br><br>No PaaS, o provedor gerencia toda a infraestrutura: hardware, virtualizacao, sistema operacional, middleware e runtime. O desenvolvedor apenas faz deploy do codigo e gerencia seus dados.<br><br><strong>Contribuicao para produtividade:</strong><br>- Elimina a necessidade de configurar e manter servidores<br>- Ambientes de desenvolvimento pre-configurados e prontos para uso<br>- Deploy simplificado e rapido<br>- Nao precisa de equipe dedicada de infraestrutura<br>- Atualizacoes de seguranca e patches sao automaticos<br>- Resultado: ciclos de desenvolvimento mais rapidos e menor time-to-market"
+    },
+    {
+        label: "Questao 6",
+        question: "Explique o conceito de TCO no contexto da nuvem. Comente as diferencas entre On-Demand e Instancias Reservadas e quando cada um e vantajoso.",
+        answer: "<strong>TCO (Total Cost of Ownership)</strong> e o custo total de possuir e operar infraestrutura de TI. Inclui custos diretos (hardware, licencas), indiretos (equipe, treinamento) e ocultos (downtime, energia, espaco, refrigeracao). Na nuvem, o TCO tende a ser menor pois o provedor absorve custos de hardware, manutencao e espaco fisico.<br><br><strong>On-Demand:</strong> Paga apenas pelo uso, sem compromisso. Preco mais alto por hora. Ideal para cargas imprevisiveis, testes, projetos temporarios e picos de demanda.<br><br><strong>Instancias Reservadas:</strong> Compromisso de 1-3 anos com desconto de ate 72%. Ideal para cargas estaveis e previsiveis como servidores de producao 24/7 e bancos de dados criticos."
+    },
+    {
+        label: "Questao 7",
+        question: "Uma empresa usa simultaneamente nuvem publica e infraestrutura local com integracao entre eles. Explique o modelo e suas vantagens.",
+        answer: "O modelo e a <strong>Nuvem Hibrida</strong>.<br><br>Combina recursos de nuvem publica com infraestrutura local (on-premise), permitindo integracao e troca de dados entre os ambientes.<br><br><strong>Vantagens:</strong><br>- <strong>Flexibilidade:</strong> dados sensiveis ficam on-premise, cargas variaveis vao para a nuvem publica<br>- <strong>Otimizacao de custos:</strong> usa nuvem publica para picos de demanda (cloud bursting)<br>- <strong>Compliance:</strong> dados regulados permanecem na infraestrutura propria<br>- <strong>Continuidade de negocios:</strong> redundancia entre ambientes aumenta resiliencia<br>- <strong>Migracao gradual:</strong> permite transicao progressiva para a nuvem"
+    },
+    {
+        label: "Questao 8",
+        question: "Descreva os principais tipos de armazenamento em nuvem e explique qual e mais adequado para grandes volumes de dados nao estruturados. Justifique.",
+        answer: "<strong>Block Storage:</strong> Dados em blocos fixos com enderecos unicos. Alta performance. Ideal para bancos de dados e SOs.<br><br><strong>File Storage:</strong> Hierarquia de pastas tradicional. Ideal para compartilhamento de arquivos entre usuarios.<br><br><strong>Object Storage:</strong> Dados como objetos (dado + metadados + ID). Estrutura flat (sem pastas).<br><br>Para grandes volumes de dados nao estruturados, o <strong>Object Storage</strong> e o mais adequado porque oferece:<br>- Escalabilidade praticamente ilimitada<br>- Custo muito baixo para grandes volumes<br>- Metadados ricos para organizacao e busca<br>- Acesso via HTTP/API<br>- Durabilidade de 99,999999999%<br>Exemplos: Amazon S3, Google Cloud Storage."
+    },
+    {
+        label: "Questao 9",
+        question: "Explique Edge Computing e sua relacao com a nuvem. Comente o impacto na latencia e largura de banda para aplicacoes de tempo real.",
+        answer: "<strong>Edge Computing</strong> processa dados proximo a onde sao gerados (na 'borda' da rede), em dispositivos locais, gateways ou servidores regionais, em vez de enviar tudo para a nuvem central.<br><br><strong>Relacao com a nuvem:</strong> Complementa (NAO substitui) a nuvem. Dados processados na borda podem ser enviados para a nuvem para armazenamento de longo prazo e analises complexas.<br><br><strong>Latencia:</strong> Reduz drasticamente pois elimina a distancia ate o data center central. Critico para aplicacoes de tempo real como veiculos autonomos e IoT industrial.<br><br><strong>Largura de banda:</strong> Economiza significativamente pois filtra dados localmente e so envia o relevante. Evita congestionamento e reduz custos de trafego."
+    },
+    {
+        label: "Questao 10",
+        question: "Explique escalabilidade vertical e horizontal na nuvem. De exemplos praticos de quando cada tipo e mais adequado.",
+        answer: "<strong>Escalabilidade Vertical (Scale Up):</strong> Aumentar recursos da mesma maquina (mais CPU, RAM, disco). Simples de implementar, mas limitada pelo hardware e pode exigir downtime.<br><strong>Exemplo:</strong> Banco de dados relacional que precisa de mais performance - aumenta a RAM e CPU do servidor existente.<br><br><strong>Escalabilidade Horizontal (Scale Out):</strong> Adicionar mais maquinas ao sistema, distribuindo a carga. Praticamente ilimitada, sem downtime, melhor tolerancia a falhas, mas mais complexa.<br><strong>Exemplo:</strong> Site de e-commerce na Black Friday - adiciona mais servidores web para suportar o pico de trafego, depois remove.<br><br>Vertical para cargas que nao distribuem facilmente (bancos tradicionais). Horizontal para aplicacoes web e microsservicos."
+    }
+];
+
+function renderPractice() {
+    const container = document.getElementById('practiceContainer');
+    container.innerHTML = practiceQuestions.map((q, i) => `
+        <div class="practice-card">
+            <div class="practice-question-label">${q.label}</div>
+            <div class="practice-question-text">${q.question}</div>
+            <textarea class="practice-textarea" placeholder="Escreva sua resposta aqui como se fosse a prova..."></textarea>
+            <button class="practice-toggle-answer" onclick="togglePracticeAnswer(${i})">Ver Resposta Modelo</button>
+            <div class="practice-answer" id="practice-answer-${i}">${q.answer}</div>
+        </div>
+    `).join('');
+}
+
+function togglePracticeAnswer(i) {
+    const el = document.getElementById('practice-answer-' + i);
+    el.classList.toggle('show');
+}
+
+// ===== INIT =====
+loadChecks();
+renderQuiz();
+initFlashcards();
+renderPractice();
+
+// Load best score
+const savedBest = localStorage.getItem('quizBestScore');
+if (savedBest) document.getElementById('quizBestScore').textContent = savedBest + '%';
+</script>
+
+</body>
+</html>

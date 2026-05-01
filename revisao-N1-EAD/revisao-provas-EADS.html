@@ -1,0 +1,2273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyHub - Plataforma de Estudo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #06060f;
+            --bg2: #0c0c1d;
+            --card: #12122a;
+            --card2: #1a1a3e;
+            --card3: #222255;
+            --glass: rgba(18,18,42,0.7);
+            --border: rgba(255,255,255,0.06);
+            --text: #f0f0ff;
+            --text2: #8888aa;
+            --text3: #5555777;
+            --accent1: #6c5ce7;
+            --accent2: #a855f7;
+            --accent3: #ec4899;
+            --accent4: #06b6d4;
+            --accent5: #f59e0b;
+            --accent6: #10b981;
+            --red: #ef4444;
+            --green: #22c55e;
+            --glow1: rgba(108,92,231,0.4);
+            --glow2: rgba(168,85,247,0.3);
+            --glow3: rgba(236,72,153,0.3);
+            --radius: 16px;
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 20% 50%, rgba(108,92,231,0.08) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 20%, rgba(168,85,247,0.06) 0%, transparent 50%),
+                        radial-gradient(ellipse at 50% 80%, rgba(236,72,153,0.05) 0%, transparent 50%);
+            z-index: -1;
+            animation: bgFloat 20s ease-in-out infinite;
+        }
+        @keyframes bgFloat {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(2%, -2%) rotate(1deg); }
+            66% { transform: translate(-1%, 1%) rotate(-0.5deg); }
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--accent1); border-radius: 3px; }
+
+        /* ===== HERO ===== */
+        .hero {
+            position: relative;
+            padding: 60px 20px 40px;
+            text-align: center;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 50%; transform: translateX(-50%);
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, var(--glow1) 0%, transparent 70%);
+            filter: blur(80px);
+            opacity: 0.5;
+            z-index: 0;
+        }
+        .hero-content { position: relative; z-index: 1; }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            background: rgba(108,92,231,0.15);
+            border: 1px solid rgba(108,92,231,0.3);
+            border-radius: 50px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--accent2);
+            margin-bottom: 20px;
+            animation: fadeDown 0.6s ease;
+        }
+        .hero-badge .pulse {
+            width: 8px; height: 8px;
+            background: var(--green);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.5); } }
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 16px;
+            animation: fadeDown 0.6s ease 0.1s both;
+        }
+        .hero h1 .gradient {
+            background: linear-gradient(135deg, var(--accent1), var(--accent2), var(--accent3));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero p {
+            color: var(--text2);
+            font-size: 1.1rem;
+            max-width: 500px;
+            margin: 0 auto;
+            animation: fadeDown 0.6s ease 0.2s both;
+        }
+        @keyframes fadeDown { from { opacity: 0; transform: translateY(-15px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ===== STATS ===== */
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin: 30px auto;
+            max-width: 700px;
+            animation: fadeDown 0.6s ease 0.3s both;
+        }
+        .stat-item { text-align: center; }
+        .stat-num {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent1), var(--accent3));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-label { font-size: 0.78rem; color: var(--text2); margin-top: 2px; }
+
+        /* ===== PROGRESS RING ===== */
+        .progress-section {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 0 auto 20px;
+            max-width: 700px;
+            animation: fadeDown 0.6s ease 0.4s both;
+        }
+        .progress-ring-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .progress-ring-wrap span { font-size: 0.72rem; color: var(--text2); }
+        .progress-ring { transform: rotate(-90deg); }
+        .progress-ring circle { fill: none; stroke-width: 4; }
+        .progress-ring .bg { stroke: rgba(255,255,255,0.06); }
+        .progress-ring .fg { stroke-linecap: round; transition: stroke-dashoffset 0.8s ease; }
+
+        /* ===== NAV ===== */
+        .nav-wrapper {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(6,6,15,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px;
+        }
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .nav-btn {
+            position: relative;
+            padding: 10px 22px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: transparent;
+            color: var(--text2);
+            overflow: hidden;
+        }
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 12px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .nav-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.15); transform: translateY(-1px); }
+        .nav-btn.active {
+            color: #fff;
+            border-color: transparent;
+        }
+        .nav-btn[data-tab="sd"].active { background: linear-gradient(135deg, #6c5ce7, #a855f7); box-shadow: 0 4px 20px var(--glow1); }
+        .nav-btn[data-tab="pw"].active { background: linear-gradient(135deg, #06b6d4, #3b82f6); box-shadow: 0 4px 20px rgba(6,182,212,0.3); }
+        .nav-btn[data-tab="fs"].active { background: linear-gradient(135deg, #f59e0b, #ef4444); box-shadow: 0 4px 20px rgba(245,158,11,0.3); }
+        .nav-btn[data-tab="dt"].active { background: linear-gradient(135deg, #ec4899, #a855f7); box-shadow: 0 4px 20px var(--glow3); }
+        .nav-btn[data-tab="quiz"].active { background: linear-gradient(135deg, #10b981, #06b6d4); box-shadow: 0 4px 20px rgba(16,185,129,0.3); }
+        .nav-btn[data-tab="flashcards"].active { background: linear-gradient(135deg, #f59e0b, #ec4899); box-shadow: 0 4px 20px rgba(245,158,11,0.3); }
+
+        .nav-btn .icon { margin-right: 6px; font-size: 1rem; }
+
+        /* ===== CONTENT ===== */
+        .content { max-width: 1000px; margin: 0 auto; padding: 30px 20px 60px; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; animation: panelIn 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes panelIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ===== GLASS CARD ===== */
+        .glass {
+            background: linear-gradient(135deg, rgba(18,18,42,0.8), rgba(26,26,62,0.6));
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px;
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+        .glass:hover { border-color: rgba(255,255,255,0.12); transform: translateY(-2px); }
+        .glass::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+        .glass.glow-purple::before { background: linear-gradient(90deg, var(--accent1), var(--accent2)); }
+        .glass.glow-cyan::before { background: linear-gradient(90deg, var(--accent4), #3b82f6); }
+        .glass.glow-orange::before { background: linear-gradient(90deg, var(--accent5), var(--red)); }
+        .glass.glow-pink::before { background: linear-gradient(90deg, var(--accent3), var(--accent2)); }
+        .glass.glow-green::before { background: linear-gradient(90deg, var(--accent6), var(--accent4)); }
+
+        .glass-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .glass-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+        .glass-icon.purple { background: rgba(108,92,231,0.2); }
+        .glass-icon.cyan { background: rgba(6,182,212,0.2); }
+        .glass-icon.orange { background: rgba(245,158,11,0.2); }
+        .glass-icon.pink { background: rgba(236,72,153,0.2); }
+        .glass-icon.green { background: rgba(16,185,129,0.2); }
+        .glass h2 { font-size: 1.3rem; font-weight: 700; }
+        .glass h3 { font-size: 1.05rem; font-weight: 600; color: var(--accent2); margin: 22px 0 12px; }
+        .glass p, .glass li { color: var(--text2); line-height: 1.8; font-size: 0.92rem; }
+        .glass ul, .glass ol { padding-left: 20px; margin: 10px 0; }
+        .glass li { margin-bottom: 8px; }
+        .glass strong { color: var(--text); font-weight: 600; }
+
+        /* ===== PILL TAGS ===== */
+        .pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+        .pill {
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border: 1px solid;
+        }
+        .pill-purple { background: rgba(108,92,231,0.12); border-color: rgba(108,92,231,0.3); color: #a78bfa; }
+        .pill-cyan { background: rgba(6,182,212,0.12); border-color: rgba(6,182,212,0.3); color: #22d3ee; }
+        .pill-orange { background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.3); color: #fbbf24; }
+        .pill-pink { background: rgba(236,72,153,0.12); border-color: rgba(236,72,153,0.3); color: #f472b6; }
+        .pill-green { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.3); color: #34d399; }
+        .pill-red { background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.3); color: #f87171; }
+
+        /* ===== TABLE ===== */
+        .styled-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 14px 0;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .styled-table th {
+            padding: 14px 18px;
+            text-align: left;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--accent2);
+            background: rgba(108,92,231,0.08);
+            border-bottom: 1px solid var(--border);
+        }
+        .styled-table td {
+            padding: 13px 18px;
+            font-size: 0.9rem;
+            color: var(--text2);
+            border-bottom: 1px solid var(--border);
+        }
+        .styled-table tr:last-child td { border-bottom: none; }
+        .styled-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+        /* ===== ACCORDION ===== */
+        .acc {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin: 10px 0;
+            overflow: hidden;
+            transition: border-color 0.3s;
+        }
+        .acc:hover { border-color: rgba(255,255,255,0.12); }
+        .acc-head {
+            padding: 16px 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: background 0.2s;
+            user-select: none;
+        }
+        .acc-head:hover { background: rgba(255,255,255,0.03); }
+        .acc-head .chevron {
+            width: 24px; height: 24px;
+            border-radius: 6px;
+            background: rgba(108,92,231,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            color: var(--accent2);
+            transition: transform 0.3s, background 0.3s;
+            flex-shrink: 0;
+        }
+        .acc.open .acc-head .chevron { transform: rotate(180deg); background: rgba(108,92,231,0.3); }
+        .acc-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .acc.open .acc-body { max-height: 2000px; }
+        .acc-body-inner { padding: 0 20px 20px; }
+        .acc-body-inner p, .acc-body-inner li { color: var(--text2); line-height: 1.8; font-size: 0.9rem; }
+
+        /* ===== DIAGRAM FLOW ===== */
+        .flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 25px 15px;
+            margin: 15px 0;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+        }
+        .flow-box {
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-align: center;
+            border: 1px solid;
+            position: relative;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .flow-box:hover { transform: scale(1.05); }
+        .flow-arrow { color: var(--text2); font-size: 1rem; }
+
+        /* ===== HIGHLIGHT BOX ===== */
+        .callout {
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin: 14px 0;
+            font-size: 0.9rem;
+            line-height: 1.7;
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+        }
+        .callout-icon {
+            font-size: 1.3rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .callout.info { background: rgba(6,182,212,0.08); border: 1px solid rgba(6,182,212,0.2); }
+        .callout.warn { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2); }
+        .callout.tip { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.2); }
+        .callout.important { background: rgba(108,92,231,0.08); border: 1px solid rgba(108,92,231,0.2); }
+
+        /* ===== MNEMONIC ===== */
+        .mnemonic {
+            background: linear-gradient(135deg, rgba(108,92,231,0.1), rgba(236,72,153,0.08));
+            border: 1px solid rgba(108,92,231,0.2);
+            border-radius: 14px;
+            padding: 20px;
+            margin: 14px 0;
+            text-align: center;
+        }
+        .mnemonic-label { font-size: 0.75rem; font-weight: 700; color: var(--accent3); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .mnemonic-text { font-size: 1.15rem; font-weight: 700; letter-spacing: 2px; }
+
+        /* ===== CODE BLOCK ===== */
+        .code-block {
+            background: #0a0a1a;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 14px 0;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            line-height: 1.7;
+            color: #d1d5db;
+        }
+        .code-block .tag { color: #7ee787; }
+        .code-block .attr { color: #79c0ff; }
+        .code-block .val { color: #ffa657; }
+        .code-block .cmt { color: #6e7681; font-style: italic; }
+        .code-block .sel { color: #ff7b72; }
+        .code-block .prop { color: #79c0ff; }
+        .code-block .cv { color: #a5d6ff; }
+
+        /* ===== BOX MODEL ===== */
+        .box-model {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .box-model-visual {
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px dashed rgba(6,182,212,0.4);
+            text-align: center;
+            position: relative;
+        }
+        .box-model-visual .layer {
+            padding: 16px;
+            border-radius: 10px;
+        }
+        .bm-margin { border: 2px dashed rgba(6,182,212,0.4); }
+        .bm-border { border: 2px solid rgba(16,185,129,0.6); background: rgba(16,185,129,0.05); }
+        .bm-padding { border: 2px dashed rgba(245,158,11,0.4); background: rgba(245,158,11,0.05); }
+        .bm-content { background: rgba(108,92,231,0.15); border: 1px solid rgba(108,92,231,0.3); padding: 20px 30px; border-radius: 8px; }
+        .bm-label { font-size: 0.72rem; font-weight: 600; margin-bottom: 6px; }
+
+        /* ===== FLASHCARD DECK ===== */
+        .fc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+            margin: 16px 0;
+        }
+        .fc {
+            perspective: 1000px;
+            height: 220px;
+            cursor: pointer;
+        }
+        .fc-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .fc.flipped .fc-inner { transform: rotateY(180deg); }
+        .fc-front, .fc-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+        .fc-front {
+            background: linear-gradient(135deg, var(--card), var(--card2));
+        }
+        .fc-front h4 { font-size: 1rem; margin-bottom: 8px; }
+        .fc-front .fc-hint { font-size: 0.72rem; color: var(--text2); position: absolute; bottom: 14px; }
+        .fc-back {
+            background: linear-gradient(135deg, rgba(16,185,129,0.08), rgba(6,182,212,0.08));
+            border-color: rgba(16,185,129,0.2);
+            transform: rotateY(180deg);
+            color: var(--text2);
+            line-height: 1.6;
+            font-size: 0.9rem;
+        }
+
+        /* ===== INTERACTIVE FLASHCARD CAROUSEL ===== */
+        .carousel-wrap {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .carousel-card {
+            background: linear-gradient(135deg, var(--card), var(--card2));
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 50px 40px;
+            max-width: 600px;
+            margin: 0 auto 20px;
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.4s;
+            position: relative;
+        }
+        .carousel-card:hover { border-color: rgba(108,92,231,0.3); }
+        .carousel-card .side-label {
+            position: absolute;
+            top: 16px;
+            right: 18px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+        .carousel-card .q-label { background: rgba(108,92,231,0.15); color: var(--accent2); }
+        .carousel-card .a-label { background: rgba(16,185,129,0.15); color: var(--accent6); }
+        .carousel-card h3 { font-size: 1.3rem; line-height: 1.5; }
+        .carousel-card p { color: var(--text2); font-size: 1rem; line-height: 1.7; }
+        .carousel-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+        }
+        .carousel-btn {
+            width: 44px; height: 44px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .carousel-btn:hover { border-color: var(--accent1); background: rgba(108,92,231,0.1); }
+        .carousel-counter { font-size: 0.9rem; color: var(--text2); font-weight: 600; min-width: 80px; }
+        .carousel-filter {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .cf-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text2);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .cf-btn.active { background: rgba(108,92,231,0.15); border-color: rgba(108,92,231,0.3); color: var(--accent2); }
+        .fc-know-btns {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .fc-know-btn {
+            padding: 10px 24px;
+            border-radius: 10px;
+            border: none;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .fc-know-btn.yes { background: rgba(16,185,129,0.15); color: var(--accent6); border: 1px solid rgba(16,185,129,0.3); }
+        .fc-know-btn.no { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+        .fc-know-btn:hover { transform: scale(1.05); }
+        .fc-score { font-size: 0.85rem; color: var(--text2); margin-top: 12px; }
+
+        /* ===== QUIZ ===== */
+        .quiz-progress {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            height: 6px;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+        .quiz-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent1), var(--accent3));
+            border-radius: 20px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .quiz-card {
+            background: linear-gradient(135deg, var(--card), var(--card2));
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 35px;
+            margin-bottom: 20px;
+            transition: border-color 0.3s;
+        }
+        .quiz-card:hover { border-color: rgba(255,255,255,0.12); }
+        .quiz-card .q-num {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--accent2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+        .quiz-card .q-subject {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+        .quiz-card h3 { font-size: 1.1rem; margin-bottom: 18px; line-height: 1.5; }
+        .quiz-opt {
+            display: block;
+            width: 100%;
+            padding: 16px 20px;
+            margin: 8px 0;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.92rem;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.25s;
+            position: relative;
+            overflow: hidden;
+        }
+        .quiz-opt:hover:not(.disabled) { border-color: rgba(108,92,231,0.4); background: rgba(108,92,231,0.05); transform: translateX(4px); }
+        .quiz-opt.correct {
+            border-color: rgba(34,197,94,0.5);
+            background: rgba(34,197,94,0.08);
+            animation: correctPulse 0.5s ease;
+        }
+        @keyframes correctPulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+        .quiz-opt.wrong {
+            border-color: rgba(239,68,68,0.5);
+            background: rgba(239,68,68,0.08);
+            animation: shake 0.4s ease;
+        }
+        @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+        .quiz-opt.disabled { cursor: default; opacity: 0.6; }
+        .quiz-opt .opt-letter {
+            display: inline-flex;
+            width: 28px; height: 28px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            background: rgba(108,92,231,0.1);
+            color: var(--accent2);
+            font-weight: 700;
+            font-size: 0.8rem;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        .quiz-opt.correct .opt-letter { background: rgba(34,197,94,0.2); color: var(--green); }
+        .quiz-opt.wrong .opt-letter { background: rgba(239,68,68,0.2); color: var(--red); }
+
+        .quiz-exp {
+            margin-top: 14px;
+            padding: 16px 20px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            line-height: 1.7;
+            display: none;
+            color: var(--text2);
+        }
+        .quiz-exp.show { display: flex; gap: 12px; align-items: flex-start; }
+        .quiz-exp.ok { background: rgba(34,197,94,0.06); border: 1px solid rgba(34,197,94,0.15); }
+        .quiz-exp.fail { background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.15); }
+        .quiz-exp-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 2px; }
+
+        .quiz-result {
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, var(--card), var(--card2));
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            margin-bottom: 24px;
+        }
+        .quiz-result .big-score {
+            font-size: 4rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent1), var(--accent3));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .quiz-result .score-label { color: var(--text2); margin-top: 4px; }
+        .quiz-result .score-msg { margin-top: 14px; font-size: 1.1rem; font-weight: 600; }
+
+        .quiz-filters {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .btn-primary {
+            padding: 12px 28px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, var(--accent1), var(--accent2));
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 20px var(--glow1);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 30px var(--glow1); }
+
+        /* ===== CHECKLIST ===== */
+        .checklist { list-style: none; padding: 0; }
+        .checklist li {
+            padding: 14px 18px;
+            margin: 6px 0;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 0.9rem;
+            color: var(--text2);
+        }
+        .checklist li:hover { border-color: rgba(255,255,255,0.12); background: rgba(255,255,255,0.03); }
+        .checklist li.done {
+            border-color: rgba(34,197,94,0.2);
+            background: rgba(34,197,94,0.04);
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+        .ck-box {
+            width: 22px; height: 22px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+            font-size: 0.7rem;
+            color: transparent;
+        }
+        .checklist li.done .ck-box {
+            background: var(--green);
+            border-color: var(--green);
+            color: #fff;
+        }
+
+        /* ===== SCROLL TO TOP ===== */
+        .to-top {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 48px; height: 48px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            font-size: 1.1rem;
+            cursor: pointer;
+            z-index: 100;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+        .to-top.show { opacity: 1; transform: translateY(0); }
+        .to-top:hover { border-color: var(--accent1); background: rgba(108,92,231,0.1); }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 640px) {
+            .hero { padding: 40px 16px 30px; }
+            .glass { padding: 22px 18px; }
+            .quiz-card { padding: 24px 18px; }
+            .nav-btn { padding: 8px 14px; font-size: 0.78rem; }
+            .fc-grid { grid-template-columns: 1fr; }
+            .flow { gap: 6px; }
+            .flow-box { padding: 10px 14px; font-size: 0.78rem; }
+            .carousel-card { padding: 30px 24px; min-height: 220px; }
+            .stats { gap: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+    <div class="hero-content">
+        <div class="hero-badge"><span class="pulse"></span> Plataforma de estudo ativa</div>
+        <h1>Estude para a <span class="gradient">Prova</span></h1>
+        <p>4 disciplinas completas com resumos interativos, flashcards e quiz</p>
+
+        <div class="stats">
+            <div class="stat-item"><div class="stat-num">4</div><div class="stat-label">Disciplinas</div></div>
+            <div class="stat-item"><div class="stat-num">60+</div><div class="stat-label">Flashcards</div></div>
+            <div class="stat-item"><div class="stat-num">50+</div><div class="stat-label">Questoes Quiz</div></div>
+            <div class="stat-item"><div class="stat-num" id="progressPct">0%</div><div class="stat-label">Progresso</div></div>
+        </div>
+
+        <div class="progress-section" id="progressRings">
+            <!-- built by JS -->
+        </div>
+    </div>
+</div>
+
+<!-- NAV -->
+<div class="nav-wrapper">
+    <div class="nav">
+        <button class="nav-btn active" data-tab="sd" onclick="openTab('sd')"><span class="icon">&#9881;</span> Sist. Distribuidos</button>
+        <button class="nav-btn" data-tab="pw" onclick="openTab('pw')"><span class="icon">&#60;/&#62;</span> Prog. Web</button>
+        <button class="nav-btn" data-tab="fs" onclick="openTab('fs')"><span class="icon">&#9874;</span> Fabrica Software</button>
+        <button class="nav-btn" data-tab="dt" onclick="openTab('dt')"><span class="icon">&#9733;</span> Design Thinking</button>
+        <button class="nav-btn" data-tab="flashcards" onclick="openTab('flashcards')"><span class="icon">&#127183;</span> Flashcards</button>
+        <button class="nav-btn" data-tab="quiz" onclick="openTab('quiz')"><span class="icon">&#10004;</span> Quiz</button>
+    </div>
+</div>
+
+<div class="content">
+
+<!-- ============================================================ -->
+<!-- SISTEMAS DISTRIBUIDOS -->
+<!-- ============================================================ -->
+<div class="tab-panel active" id="panel-sd">
+
+<div class="glass glow-purple">
+    <div class="glass-header">
+        <div class="glass-icon purple">&#9881;</div>
+        <div><h2>O que sao Sistemas Distribuidos?</h2></div>
+    </div>
+    <p>Sistemas distribuidos sao formados por <strong>varios computadores (nos) independentes</strong> que se comunicam pela rede para funcionar como se fossem um <strong>unico sistema</strong>. Eles nao compartilham um relogio global e dependem de <strong>troca de mensagens</strong>.</p>
+    <div class="callout important">
+        <div class="callout-icon">&#128218;</div>
+        <div><strong>Definicao de Tanenbaum:</strong> "Um sistema distribuido e uma colecao de computadores autonomos que se apresenta ao usuario como um sistema unico e coerente."</div>
+    </div>
+
+    <h3>5 Caracteristicas Fundamentais</h3>
+    <div class="fc-grid">
+        <div class="fc" onclick="this.classList.toggle('flipped')">
+            <div class="fc-inner">
+                <div class="fc-front"><h4>&#127760; Descentralizacao</h4><span class="fc-hint">Clique para ver</span></div>
+                <div class="fc-back">Nao tem controle unico. Cada no pode tomar decisoes de forma independente. Ex: redes P2P como BitTorrent, Blockchain.</div>
+            </div>
+        </div>
+        <div class="fc" onclick="this.classList.toggle('flipped')">
+            <div class="fc-inner">
+                <div class="fc-front"><h4>&#129302; Autonomia</h4><span class="fc-hint">Clique para ver</span></div>
+                <div class="fc-back">Cada parte funciona sozinha. Se um no falha, os outros continuam operando. Cada no tem seu proprio SO e memoria.</div>
+            </div>
+        </div>
+        <div class="fc" onclick="this.classList.toggle('flipped')">
+            <div class="fc-inner">
+                <div class="fc-front"><h4>&#128200; Escalabilidade</h4><span class="fc-hint">Clique para ver</span></div>
+                <div class="fc-back"><strong>Horizontal:</strong> adicionar mais maquinas. <strong>Vertical:</strong> maquina mais potente. Escala horizontal e a preferida em SD.</div>
+            </div>
+        </div>
+        <div class="fc" onclick="this.classList.toggle('flipped')">
+            <div class="fc-inner">
+                <div class="fc-front"><h4>&#128737; Tolerancia a Falhas</h4><span class="fc-hint">Clique para ver</span></div>
+                <div class="fc-back">Se uma parte cai, o sistema continua. Usa <strong>replicacao</strong> e <strong>redundancia</strong>. Tipos de falha: crash, omissao, bizantina.</div>
+            </div>
+        </div>
+        <div class="fc" onclick="this.classList.toggle('flipped')">
+            <div class="fc-inner">
+                <div class="fc-front"><h4>&#128065; Transparencia</h4><span class="fc-hint">Clique para ver</span></div>
+                <div class="fc-back">O usuario nao ve a complexidade. Tipos: <strong>acesso</strong>, <strong>localizacao</strong>, <strong>migracao</strong>, <strong>replicacao</strong>, <strong>concorrencia</strong>, <strong>falha</strong>.</div>
+            </div>
+        </div>
+    </div>
+    <div class="mnemonic">
+        <div class="mnemonic-label">Memorize</div>
+        <div class="mnemonic-text">D-A-E-T-T: Descentralizacao, Autonomia, Escalabilidade, Tolerancia, Transparencia</div>
+    </div>
+</div>
+
+<div class="glass glow-purple">
+    <div class="glass-header">
+        <div class="glass-icon purple">&#127757;</div>
+        <div><h2>Exemplos Reais</h2></div>
+    </div>
+    <table class="styled-table">
+        <tr><th>Sistema</th><th>Descricao</th><th>Exemplos</th></tr>
+        <tr><td><strong>Internet</strong></td><td>Rede global de bilhoes de dispositivos</td><td>DNS, CDN (CloudFlare, Akamai)</td></tr>
+        <tr><td><strong>Cloud</strong></td><td>Recursos computacionais sob demanda</td><td>AWS, Google Cloud, Azure</td></tr>
+        <tr><td><strong>Big Data</strong></td><td>Processamento distribuido de grandes volumes</td><td>Hadoop, Apache Spark</td></tr>
+        <tr><td><strong>SaaS</strong></td><td>Software como servico online</td><td>Gmail, Netflix, Spotify</td></tr>
+        <tr><td><strong>Blockchain</strong></td><td>Registro descentralizado e imutavel</td><td>Bitcoin, Ethereum</td></tr>
+        <tr><td><strong>IoT</strong></td><td>Dispositivos conectados</td><td>Alexa, sensores industriais</td></tr>
+    </table>
+</div>
+
+<div class="glass glow-purple">
+    <div class="glass-header">
+        <div class="glass-icon purple">&#9888;</div>
+        <div><h2>Desafios dos Sistemas Distribuidos</h2></div>
+    </div>
+    <div class="acc" onclick="this.classList.toggle('open')">
+        <div class="acc-head">&#128337; Sincronizacao (sem relogio global) <span class="chevron">&#9660;</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+            <p>E dificil ordenar eventos sem um relogio global. Solucoes:</p>
+            <ul>
+                <li><strong>Relogios de Lamport</strong> - relogios logicos que ordenam eventos</li>
+                <li><strong>Relogios Vetoriais</strong> - cada no mantem vetor de contadores</li>
+                <li><strong>NTP</strong> (Network Time Protocol) - sincronizacao parcial de tempo</li>
+                <li><strong>Algoritmo de Cristian</strong> - cliente sincroniza com servidor de tempo</li>
+            </ul>
+        </div></div>
+    </div>
+    <div class="acc" onclick="this.classList.toggle('open')">
+        <div class="acc-head">&#128225; Comunicacao (latencia e falhas) <span class="chevron">&#9660;</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+            <div class="callout warn">
+                <div class="callout-icon">&#9888;</div>
+                <div><strong>Teorema CAP (Brewer):</strong> Em um sistema distribuido, so se pode garantir <strong>2 de 3</strong>: <strong>C</strong>onsistencia, Disponibilidade (<strong>A</strong>vailability) e Tolerancia a <strong>P</strong>articao.</div>
+            </div>
+            <p>Modelos de comunicacao: <strong>Sincrono</strong> (espera resposta), <strong>Assincrono</strong> (nao espera), <strong>Publish/Subscribe</strong> (eventos).</p>
+        </div></div>
+    </div>
+    <div class="acc" onclick="this.classList.toggle('open')">
+        <div class="acc-head">&#128451; Consistencia de Dados <span class="chevron">&#9660;</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+            <ul>
+                <li><strong>Forte:</strong> Todos veem o mesmo dado ao mesmo tempo</li>
+                <li><strong>Eventual:</strong> Eventualmente todos ficam iguais (usado no DynamoDB, Cassandra)</li>
+                <li><strong>Causal:</strong> Respeita ordem de causa e efeito</li>
+                <li><strong>Monotonica:</strong> Se leu valor X, nunca le valor anterior a X</li>
+            </ul>
+        </div></div>
+    </div>
+    <div class="acc" onclick="this.classList.toggle('open')">
+        <div class="acc-head">&#128679; Deteccao e Recuperacao de Falhas <span class="chevron">&#9660;</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+            <p>Detectar: <strong>heartbeat</strong>, <strong>timeout</strong>, <strong>gossip protocol</strong>.</p>
+            <p>Recuperar: <strong>replicacao</strong>, <strong>checkpointing</strong>, <strong>rollback</strong>.</p>
+            <p>Tipos de falha: <strong>Crash</strong> (para de funcionar), <strong>Omissao</strong> (nao responde), <strong>Bizantina</strong> (comportamento errado/malicioso).</p>
+        </div></div>
+    </div>
+    <div class="acc" onclick="this.classList.toggle('open')">
+        <div class="acc-head">&#9878; Gerenciamento de Recursos <span class="chevron">&#9660;</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+            <ul>
+                <li><strong>Load Balancing:</strong> Round Robin, Least Connections, IP Hash</li>
+                <li><strong>Sharding:</strong> Dividir dados entre nos (particionar)</li>
+                <li><strong>Cache Distribuido:</strong> Redis, Memcached</li>
+                <li><strong>Replicacao:</strong> Copias dos dados em varios nos</li>
+            </ul>
+        </div></div>
+    </div>
+</div>
+
+<div class="glass glow-purple">
+    <div class="glass-header">
+        <div class="glass-icon purple">&#9878;</div>
+        <div><h2>Vantagens vs Desvantagens</h2></div>
+    </div>
+    <table class="styled-table">
+        <tr><th>Vantagens</th><th>Desvantagens</th></tr>
+        <tr><td><span class="pill pill-green">Escala horizontal facil</span></td><td><span class="pill pill-red">Latencia de rede</span></td></tr>
+        <tr><td><span class="pill pill-green">Alta confiabilidade</span></td><td><span class="pill pill-red">Seguranca mais complexa</span></td></tr>
+        <tr><td><span class="pill pill-green">Tolerancia a falhas</span></td><td><span class="pill pill-red">Dificil depurar</span></td></tr>
+        <tr><td><span class="pill pill-green">Paralelismo = performance</span></td><td><span class="pill pill-red">Consistencia complicada</span></td></tr>
+        <tr><td><span class="pill pill-green">Compartilhamento de recursos</span></td><td><span class="pill pill-red">Gerenciamento complexo</span></td></tr>
+    </table>
+</div>
+
+<div class="glass glow-purple">
+    <div class="glass-header">
+        <div class="glass-icon purple">&#128640;</div>
+        <div><h2>Microsservicos</h2></div>
+    </div>
+    <p>Microsservicos sao uma <strong>evolucao dos sistemas distribuidos</strong>: o sistema e dividido em servicos pequenos e independentes, cada um com uma responsabilidade.</p>
+
+    <h3>Evolucao Arquitetural</h3>
+    <div class="flow">
+        <div class="flow-box" style="background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.3);color:#f87171;">Monolito<br><small>tudo junto</small></div>
+        <span class="flow-arrow">&#10132;</span>
+        <div class="flow-box" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.3);color:#fbbf24;">SOA<br><small>servicos grandes</small></div>
+        <span class="flow-arrow">&#10132;</span>
+        <div class="flow-box" style="background:rgba(34,197,94,0.1);border-color:rgba(34,197,94,0.3);color:#4ade80;">Microsservicos<br><small>servicos pequenos</small></div>
+    </div>
+
+    <h3>Comparativo</h3>
+    <table class="styled-table">
+        <tr><th>Monolito</th><th>Microsservicos</th></tr>
+        <tr><td>Tudo em um sistema so</td><td>Servicos pequenos e independentes</td></tr>
+        <tr><td>Deploy unico</td><td>Deploy independente por servico</td></tr>
+        <tr><td>Uma tecnologia</td><td>Poliglota (cada um usa o que quiser)</td></tr>
+        <tr><td>Falha derruba tudo</td><td>Falha isolada em um servico</td></tr>
+        <tr><td>Escala do sistema inteiro</td><td>Escala por servico individual</td></tr>
+        <tr><td>Banco unico</td><td>Banco por servico (Database per Service)</td></tr>
+    </table>
+
+    <h3>Padroes Arquiteturais</h3>
+    <div class="fc-grid">
+        <div class="fc" onclick="this.classList.toggle('flipped')">
+            <div class="fc-inner">
+                <div class="fc-front"><h4>&#128682; API Gateway</h4><span class="fc-hint">Clique para ver</span></div>
+                <div class="fc-back">Ponto de entrada unico. Faz roteamento, autenticacao, rate limiting, composicao. Ex: Kong, AWS API Gateway, Nginx.</div>
+            </div>
+        </div>
+        <div class="fc" onclick="this.classList.toggle('flipped')">
+            <div class="fc-inner">
+                <div class="fc-front"><h4>&#9889; Circuit Breaker</h4><span class="fc-hint">Clique para ver</span></div>
+                <div class="fc-back">Evita falhas em cadeia. Se um servico falha X vezes, o circuito "abre" e para de chamar. Estados: Fechado, Aberto, Semi-aberto.</div>
+            </div>
+        </div>
+        <div class="fc" onclick="this.classList.toggle('flipped')">
+            <div class="fc-inner">
+                <div class="fc-front"><h4>&#128269; Service Discovery</h4><span class="fc-hint">Clique para ver</span></div>
+                <div class="fc-back">Servicos se registram e se encontram dinamicamente. Ferramentas: Consul, Eureka, Zookeeper. Pode ser client-side ou server-side.</div>
+            </div>
+        </div>
+        <div class="fc" onclick="this.classList.toggle('flipped')">
+            <div class="fc-inner">
+                <div class="fc-front"><h4>&#128257; SAGA Pattern</h4><span class="fc-hint">Clique para ver</span></div>
+                <div class="fc-back">Gerencia transacoes distribuidas. Cada servico faz sua transacao local. Se falhar, executa compensacao (rollback). Tipos: Coreografia e Orquestracao.</div>
+            </div>
+        </div>
+    </div>
+
+    <h3>Tecnologias Essenciais</h3>
+    <table class="styled-table">
+        <tr><th>Categoria</th><th>Tecnologia</th><th>Funcao</th></tr>
+        <tr><td>Containers</td><td>Docker</td><td>Empacota servico + dependencias</td></tr>
+        <tr><td>Orquestracao</td><td>Kubernetes (K8s)</td><td>Gerencia e escala containers</td></tr>
+        <tr><td>Mensageria</td><td>Kafka, RabbitMQ</td><td>Comunicacao assincrona</td></tr>
+        <tr><td>Service Mesh</td><td>Istio, Linkerd</td><td>Gerencia comunicacao entre servicos</td></tr>
+        <tr><td>Monitoramento</td><td>Prometheus, Grafana</td><td>Metricas e alertas</td></tr>
+        <tr><td>Log</td><td>ELK Stack</td><td>Centralizar logs</td></tr>
+    </table>
+
+    <h3>Boas Praticas</h3>
+    <ul>
+        <li><strong>DDD (Domain-Driven Design):</strong> Separar servicos por dominio de negocio</li>
+        <li><strong>Baixo acoplamento:</strong> Servicos independentes, comunicam por API/mensagens</li>
+        <li><strong>Alta coesao:</strong> Cada servico faz uma coisa bem feita</li>
+        <li><strong>CI/CD:</strong> Deploy automatico e continuo</li>
+        <li><strong>Database per Service:</strong> Cada microsservico com seu proprio banco</li>
+        <li><strong>Observabilidade:</strong> Logs, metricas e tracing distribuido</li>
+    </ul>
+
+    <h3>Tendencias</h3>
+    <div class="pills">
+        <span class="pill pill-purple">Computacao em Nuvem</span>
+        <span class="pill pill-cyan">Edge Computing</span>
+        <span class="pill pill-pink">IoT</span>
+        <span class="pill pill-orange">IA + Big Data</span>
+        <span class="pill pill-green">Serverless</span>
+        <span class="pill pill-purple">Service Mesh</span>
+    </div>
+</div>
+
+<div class="glass glow-purple">
+    <h2>&#9745; Checklist - Sistemas Distribuidos</h2>
+    <ul class="checklist" data-subj="sd">
+        <li onclick="toggleCk(this)"><span class="ck-box">&#10003;</span> Conceito de sistemas distribuidos e definicao de Tanenbaum</li>
+        <li onclick="toggleCk(this)"><span class="ck-box">&#10003;</span> 5 caracteristicas (DAETT)</li>
+        <li onclick="toggleCk(this)"><span class="ck-box">&#10003;</span> Teorema CAP e tipos de consistencia</li>
+        <li onclick="toggleCk(this)"><span class="ck-box">&#10003;</span> Desafios: sincronizacao, comunicacao, falhas</li>
+        <li onclick="toggleCk(this)"><span class="ck-box">&#10003;</span> Monolito vs SOA vs Microsservicos</li>
+        <li onclick="toggleCk(this)"><span class="ck-box">&#10003;</span> Padroes: API Gateway, Circuit Breaker, Service Discovery, SAGA</li>
+        <li onclick="toggleCk(this)"><span class="ck-box">&#10003;</span> Tecnologias: Docker, K8s, Kafka</li>
+    </ul>
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- PROGRAMACAO WEB -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="panel-pw">
+
+<div class="glass glow-cyan">
+    <div class="glass-header">
+        <div class="glass-icon cyan">&#127760;</div>
+        <div><h2>Arquitetura Web</h2></div>
+    </div>
+    <p>Estrutura que permite o funcionamento de sites e aplicacoes na internet. Baseada na <strong>WWW</strong>, usa protocolos <strong>HTTP/HTTPS</strong> para comunicacao <strong>cliente &#8596; servidor</strong>.</p>
+
+    <h3>Como funciona o HTTP?</h3>
+    <div class="flow">
+        <div class="flow-box" style="background:rgba(6,182,212,0.1);border-color:rgba(6,182,212,0.3);color:#22d3ee;">&#128187; Cliente<br><small>(Browser)</small></div>
+        <span class="flow-arrow">&#8594; Request &#8594;</span>
+        <div class="flow-box" style="background:rgba(16,185,129,0.1);border-color:rgba(16,185,129,0.3);color:#34d399;">&#128421; Servidor</div>
+        <span class="flow-arrow">&#8592; Response &#8592;</span>
+        <div class="flow-box" style="background:rgba(6,182,212,0.1);border-color:rgba(6,182,212,0.3);color:#22d3ee;">&#128187; Cliente</div>
+    </div>
+
+    <div class="callout info">
+        <div class="callout-icon">&#128274;</div>
+        <div><strong>HTTP vs HTTPS:</strong> HTTPS usa criptografia SSL/TLS para proteger dados em transito. O "S" = Secure. Hoje e obrigatorio para seguranca e SEO.</div>
+    </div>
+
+    <h3>Metodos HTTP</h3>
+    <table class="styled-table">
+        <tr><th>Metodo</th><th>Funcao</th><th>Corpo?</th><th>Idempotente?</th></tr>
+        <tr><td><span class="pill pill-green">GET</span></td><td>Buscar dados</td><td>Nao</td><td>Sim</td></tr>
+        <tr><td><span class="pill pill-cyan">POST</span></td><td>Enviar/criar dados</td><td>Sim</td><td>Nao</td></tr>
+        <tr><td><span class="pill pill-orange">PUT</span></td><td>Atualizar (completo)</td><td>Sim</td><td>Sim</td></tr>
+        <tr><td><span class="pill pill-pink">PATCH</span></td><td>Atualizar (parcial)</td><td>Sim</td><td>Nao</td></tr>
+        <tr><td><span class="pill pill-red">DELETE</span></td><td>Remover dados</td><td>Nao</td><td>Sim</td></tr>
+    </table>
+
+    <h3>Codigos de Status HTTP</h3>
+    <table class="styled-table">
+        <tr><th>Codigo</th><th>Significado</th><th>Exemplo</th></tr>
+        <tr><td>200</td><td>OK - Sucesso</td><td>Pagina carregou</td></tr>
+        <tr><td>201</td><td>Created - Criado</td><td>Novo registro salvo</td></tr>
+        <tr><td>301</td><td>Moved - Redirecionamento</td><td>URL mudou</td></tr>
+        <tr><td>404</td><td>Not Found</td><td>Pagina nao encontrada</td></tr>
+        <tr><td>500</td><td>Internal Server Error</td><td>Erro no servidor</td></tr>
+    </table>
+</div>
+
+<div class="glass glow-cyan">
+    <div class="glass-header">
+        <div class="glass-icon cyan">&#128203;</div>
+        <div><h2>Arquitetura em 3 Camadas (Importante!)</h2></div>
+    </div>
+    <div class="flow">
+        <div class="flow-box" style="background:rgba(6,182,212,0.1);border-color:rgba(6,182,212,0.3);color:#22d3ee;">&#127912; Apresentacao<br><small>Front-end</small></div>
+        <span class="flow-arrow">&#8596;</span>
+        <div class="flow-box" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.3);color:#fbbf24;">&#9881; Logica<br><small>Back-end</small></div>
+        <span class="flow-arrow">&#8596;</span>
+        <div class="flow-box" style="background:rgba(16,185,129,0.1);border-color:rgba(16,185,129,0.3);color:#34d399;">&#128451; Dados<br><small>Banco</small></div>
+    </div>
+    <table class="styled-table">
+        <tr><th>Camada</th><th>Responsabilidade</th><th>Tecnologias</th></tr>
+        <tr><td><strong>Apresentacao</strong></td><td>Interface visual (o que o usuario ve)</td><td>HTML, CSS, JavaScript, React</td></tr>
+        <tr><td><strong>Logica</strong></td><td>Regras de negocio, processamento</td><td>PHP, Java, Python, Node.js</td></tr>
+        <tr><td><strong>Dados</strong></td><td>Armazenamento persistente</td><td>MySQL, PostgreSQL, MongoDB</td></tr>
+    </table>
+    <h3>Vantagens de usar camadas</h3>
+    <ul>
+        <li>Organizacao e separacao de responsabilidades</li>
+        <li>Facilita manutencao (alterar uma camada sem afetar outra)</li>
+        <li>Trabalho em equipe (front e back separados)</li>
+        <li>Reutilizacao de codigo entre projetos</li>
+        <li>Escalabilidade independente por camada</li>
+    </ul>
+
+    <h3>Site vs Aplicacao Web</h3>
+    <table class="styled-table">
+        <tr><th>Site</th><th>Aplicacao Web</th></tr>
+        <tr><td>Informativo, conteudo estatico</td><td>Interativa, conteudo dinamico</td></tr>
+        <tr><td>Pouca interacao do usuario</td><td>Login, CRUD, dashboards</td></tr>
+        <tr><td>Blog, Portfolio, Landing Page</td><td>Gmail, Trello, Netflix, Spotify</td></tr>
+    </table>
+</div>
+
+<div class="glass glow-cyan">
+    <div class="glass-header">
+        <div class="glass-icon cyan">&#128196;</div>
+        <div><h2>HTML - Estrutura da Web</h2></div>
+    </div>
+    <p>HTML (HyperText Markup Language) define a <strong>estrutura</strong> das paginas. E linguagem de <strong>marcacao</strong>, NAO de programacao.</p>
+
+    <h3>Estrutura Basica</h3>
+    <div class="code-block">
+<span class="cmt">&lt;!-- Estrutura basica HTML5 --&gt;</span>
+<span class="tag">&lt;!DOCTYPE html&gt;</span>
+<span class="tag">&lt;html</span> <span class="attr">lang</span>=<span class="val">"pt-BR"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;head&gt;</span>
+    <span class="tag">&lt;meta</span> <span class="attr">charset</span>=<span class="val">"UTF-8"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;meta</span> <span class="attr">name</span>=<span class="val">"viewport"</span> <span class="attr">content</span>=<span class="val">"width=device-width, initial-scale=1.0"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;title&gt;</span>Minha Pagina<span class="tag">&lt;/title&gt;</span>
+    <span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="val">"stylesheet"</span> <span class="attr">href</span>=<span class="val">"style.css"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;/head&gt;</span>
+<span class="tag">&lt;body&gt;</span>
+    <span class="tag">&lt;h1&gt;</span>Titulo<span class="tag">&lt;/h1&gt;</span>
+    <span class="tag">&lt;p&gt;</span>Paragrafo de texto<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;/body&gt;</span>
+<span class="tag">&lt;/html&gt;</span>
+    </div>
+
+    <h3>Tags Principais</h3>
+    <table class="styled-table">
+        <tr><th>Tag</th><th>Funcao</th></tr>
+        <tr><td>&lt;h1&gt; a &lt;h6&gt;</td><td>Titulos (do maior ao menor)</td></tr>
+        <tr><td>&lt;p&gt;</td><td>Paragrafo</td></tr>
+        <tr><td>&lt;a href=""&gt;</td><td>Link (ancora)</td></tr>
+        <tr><td>&lt;img src=""&gt;</td><td>Imagem</td></tr>
+        <tr><td>&lt;div&gt;</td><td>Container generico (bloco)</td></tr>
+        <tr><td>&lt;span&gt;</td><td>Container generico (inline)</td></tr>
+        <tr><td>&lt;ul&gt; / &lt;ol&gt;</td><td>Lista nao-ordenada / ordenada</td></tr>
+        <tr><td>&lt;form&gt;</td><td>Formulario</td></tr>
+        <tr><td>&lt;input&gt;</td><td>Campo de entrada</td></tr>
+        <tr><td>&lt;button&gt;</td><td>Botao</td></tr>
+        <tr><td>&lt;table&gt;</td><td>Tabela (&lt;tr&gt;, &lt;th&gt;, &lt;td&gt;)</td></tr>
+    </table>
+
+    <h3>Tags Semanticas do HTML5</h3>
+    <div class="callout tip">
+        <div class="callout-icon">&#128161;</div>
+        <div><strong>Semantica</strong> = tags com significado. Melhoram SEO, acessibilidade e organizacao do codigo.</div>
+    </div>
+    <table class="styled-table">
+        <tr><th>Tag</th><th>Significado</th></tr>
+        <tr><td>&lt;header&gt;</td><td>Cabecalho da pagina ou secao</td></tr>
+        <tr><td>&lt;nav&gt;</td><td>Menu de navegacao</td></tr>
+        <tr><td>&lt;main&gt;</td><td>Conteudo principal (unico na pagina)</td></tr>
+        <tr><td>&lt;section&gt;</td><td>Secao tematica</td></tr>
+        <tr><td>&lt;article&gt;</td><td>Conteudo independente</td></tr>
+        <tr><td>&lt;aside&gt;</td><td>Conteudo lateral/relacionado</td></tr>
+        <tr><td>&lt;footer&gt;</td><td>Rodape</td></tr>
+    </table>
+
+    <h3>Novidades do HTML5</h3>
+    <div class="pills">
+        <span class="pill pill-cyan">Audio/Video nativo</span>
+        <span class="pill pill-cyan">Canvas 2D</span>
+        <span class="pill pill-cyan">Geolocation API</span>
+        <span class="pill pill-cyan">Local Storage</span>
+        <span class="pill pill-cyan">Tags semanticas</span>
+        <span class="pill pill-cyan">Novos inputs (email, date, range)</span>
+        <span class="pill pill-cyan">Web Workers</span>
+        <span class="pill pill-cyan">Drag and Drop</span>
+    </div>
+</div>
+
+<div class="glass glow-cyan">
+    <div class="glass-header">
+        <div class="glass-icon cyan">&#127912;</div>
+        <div><h2>CSS - Estilo da Web</h2></div>
+    </div>
+    <p>CSS (Cascading Style Sheets) <strong>estiliza o HTML</strong>. Separa conteudo (HTML) de aparencia (CSS).</p>
+
+    <h3>3 Formas de Aplicar CSS</h3>
+    <table class="styled-table">
+        <tr><th>Forma</th><th>Como</th><th>Prioridade</th><th>Recomendado?</th></tr>
+        <tr><td>Inline</td><td>style="..." na tag</td><td>Maior</td><td><span class="pill pill-red">Nao</span></td></tr>
+        <tr><td>Interno</td><td>&lt;style&gt; no &lt;head&gt;</td><td>Media</td><td><span class="pill pill-orange">As vezes</span></td></tr>
+        <tr><td>Externo</td><td>Arquivo .css com &lt;link&gt;</td><td>Menor</td><td><span class="pill pill-green">Sim!</span></td></tr>
+    </table>
+
+    <h3>Seletores CSS</h3>
+    <div class="code-block">
+<span class="cmt">/* Seletor por TAG */</span>
+<span class="sel">p</span> { <span class="prop">color</span>: <span class="cv">blue</span>; }
+
+<span class="cmt">/* Seletor por CLASSE (.) - reutilizavel */</span>
+<span class="sel">.destaque</span> { <span class="prop">background</span>: <span class="cv">yellow</span>; }
+
+<span class="cmt">/* Seletor por ID (#) - unico */</span>
+<span class="sel">#titulo</span> { <span class="prop">font-size</span>: <span class="cv">24px</span>; }
+
+<span class="cmt">/* Seletor descendente */</span>
+<span class="sel">div p</span> { <span class="prop">margin</span>: <span class="cv">10px</span>; }
+
+<span class="cmt">/* Seletor de grupo */</span>
+<span class="sel">h1, h2, h3</span> { <span class="prop">font-family</span>: <span class="cv">Arial</span>; }
+
+<span class="cmt">/* Pseudo-classe */</span>
+<span class="sel">a:hover</span> { <span class="prop">color</span>: <span class="cv">red</span>; }
+    </div>
+
+    <h3>Box Model (Muito Importante!)</h3>
+    <div class="box-model">
+        <div>
+            <div class="bm-label" style="color:#22d3ee;">&#8595; Margin (espaco externo)</div>
+            <div class="layer bm-margin">
+                <div class="bm-label" style="color:#34d399;">&#8595; Border (borda)</div>
+                <div class="layer bm-border">
+                    <div class="bm-label" style="color:#fbbf24;">&#8595; Padding (espaco interno)</div>
+                    <div class="layer bm-padding">
+                        <div class="bm-content">
+                            <strong style="color:#a78bfa;">Conteudo</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="mnemonic">
+        <div class="mnemonic-label">De fora pra dentro</div>
+        <div class="mnemonic-text">Margin &#8594; Border &#8594; Padding &#8594; Conteudo</div>
+    </div>
+
+    <h3>Propriedades Essenciais</h3>
+    <table class="styled-table">
+        <tr><th>Propriedade</th><th>Funcao</th><th>Exemplo</th></tr>
+        <tr><td>color</td><td>Cor do texto</td><td>color: #333;</td></tr>
+        <tr><td>background</td><td>Fundo</td><td>background: #f0f0f0;</td></tr>
+        <tr><td>font-size</td><td>Tamanho da fonte</td><td>font-size: 16px;</td></tr>
+        <tr><td>margin</td><td>Espaco externo</td><td>margin: 10px auto;</td></tr>
+        <tr><td>padding</td><td>Espaco interno</td><td>padding: 15px;</td></tr>
+        <tr><td>border</td><td>Borda</td><td>border: 1px solid #000;</td></tr>
+        <tr><td>display</td><td>Tipo exibicao</td><td>display: flex;</td></tr>
+        <tr><td>position</td><td>Posicionamento</td><td>position: relative;</td></tr>
+        <tr><td>border-radius</td><td>Cantos arredondados</td><td>border-radius: 8px;</td></tr>
+    </table>
+
+    <h3>Display: Flex (Layout moderno)</h3>
+    <div class="callout tip">
+        <div class="callout-icon">&#128161;</div>
+        <div><strong>Flexbox</strong> facilita alinhar e distribuir elementos. Use <code>display: flex</code> no container pai. Propriedades: <code>justify-content</code> (eixo horizontal), <code>align-items</code> (eixo vertical), <code>gap</code> (espaco entre).</div>
+    </div>
+</div>
+
+<div class="glass glow-cyan">
+    <div class="glass-header">
+        <div class="glass-icon cyan">&#128736;</div>
+        <div><h2>Desenvolvimento Web - Etapas</h2></div>
+    </div>
+    <div class="flow">
+        <div class="flow-box" style="background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.3);color:#f87171;">Requisitos</div>
+        <span class="flow-arrow">&#10132;</span>
+        <div class="flow-box" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.3);color:#fbbf24;">Planejamento</div>
+        <span class="flow-arrow">&#10132;</span>
+        <div class="flow-box" style="background:rgba(6,182,212,0.1);border-color:rgba(6,182,212,0.3);color:#22d3ee;">Desenvolvimento</div>
+        <span class="flow-arrow">&#10132;</span>
+        <div class="flow-box" style="background:rgba(108,92,231,0.1);border-color:rgba(108,92,231,0.3);color:#a78bfa;">Testes</div>
+        <span class="flow-arrow">&#10132;</span>
+        <div class="flow-box" style="background:rgba(34,197,94,0.1);border-color:rgba(34,197,94,0.3);color:#4ade80;">Deploy</div>
+        <span class="flow-arrow">&#10132;</span>
+        <div class="flow-box" style="background:rgba(236,72,153,0.1);border-color:rgba(236,72,153,0.3);color:#f472b6;">Manutencao</div>
+    </div>
+    <h3>Problemas Comuns</h3>
+    <div class="pills">
+        <span class="pill pill-red">Falta de planejamento</span>
+        <span class="pill pill-red">Codigo desorganizado</span>
+        <span class="pill pill-red">Falhas de seguranca (SQL Injection, XSS)</span>
+        <span class="pill pill-red">UX ruim</span>
+        <span class="pill pill-red">Falta de testes</span>
+        <span class="pill pill-red">Nao usar versionamento (Git)</span>
+    </div>
+</div>
+
+<div class="glass glow-cyan">
+    <h2>&#9745; Checklist - Programacao Web</h2>
+    <ul class="checklist" data-subj="pw">
+        <li onclick="toggleCk(this)"><span class="ck-box">&#10003;</span> Arquitetura cliente-servidor e HTTP/HTTPS</li>
+        <li onclick="toggleCk(this)"><span class="ck-box">&#10003;</span> Metodos HTTP (GET, POST, PUT, DELETE)</li>
+        <li onclick="toggleCk(this)"><span class="ck-box">&#10003;</span> Arquitetura em 3 camadas</li>
+        <li onclick="toggleCk(this)"><span class="ck-box">&#10003;</span> Diferenca site vs aplicacao web</li>
+        <li onclick="toggleCk(this)"><span class="ck-box">&#10003;</span> Estrutura basica HTML e tags principais</li>
+        <li onclick="toggleCk(this)"><span class="ck-box">&#10003;</span> Tags semanticas do HTML5</li>
+        <li onclick="toggleCk(this)"><span class="ck-box">&#10003;</span> Seletores CSS (tag, .classe, #id)</li>
+        <li onclick="toggleCk(this)"><span class="ck-box">&#10003;</span> Box Model (margin, border, padding, conteudo)</li>
+    </ul>
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- FABRICA DE SOFTWARE -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="panel-fs">
+
+<div class="glass glow-orange">
+    <div class="glass-header">
+        <div class="glass-icon orange">&#9874;</div>
+        <div><h2>Engenharia de Software</h2></div>
+    </div>
+    <p>Area responsavel por <strong>organizar e estruturar</strong> o desenvolvimento de sistemas, garantindo <strong>qualidade, prazo e custo</strong> adequado.</p>
+
+    <div class="callout warn">
+        <div class="callout-icon">&#128165;</div>
+        <div><strong>Crise do Software (1960-70):</strong> Projetos atrasavam, estouravam orcamento e tinham muitos bugs. Isso motivou a criacao de metodos e processos para desenvolver software de forma organizada.</div>
+    </div>
+
+    <h3>O que envolve?</h3>
+    <div class="pills">
+        <span class="pill pill-orange">Planejamento</span>
+        <span class="pill pill-orange">Requisitos</span>
+        <span class="pill pill-orange">Organizacao de equipes</span>
+        <span class="pill pill-orange">Desenvolvimento</span>
+        <span class="pill pill-orange">Testes e QA</span>
+        <span class="pill pill-orange">Manutencao</span>
+        <span class="pill pill-orange">Gestao de riscos</span>
+        <span class="pill pill-orange">Documentacao</span>
+    </div>
+
+    <h3>Importancia</h3>
+    <div class="fc-grid">
+        <div class="fc" onclick="this.classList.toggle('flipped')">
+            <div class="fc-inner">
+                <div class="fc-front"><h4>&#128027; Evitar erros</h4><span class="fc-hint">Clique para ver</span></div>
+                <div class="fc-back">Quanto mais cedo o erro e achado, mais barato corrigi-lo. Bug em producao custa ate <strong>100x</strong> mais que na fase de requisitos.</div>
+            </div>
+        </div>
+        <div class="fc" onclick="this.classList.toggle('flipped')">
+            <div class="fc-inner">
+                <div class="fc-front"><h4>&#11088; Garantir qualidade</h4><span class="fc-hint">Clique para ver</span></div>
+                <div class="fc-back"><strong>ISO 9126:</strong> funcionalidade, confiabilidade, usabilidade, eficiencia, manutenibilidade, portabilidade.</div>
+            </div>
+        </div>
+        <div class="fc" onclick="this.classList.toggle('flipped')">
+            <div class="fc-inner">
+                <div class="fc-front"><h4>&#128176; Reduzir custos</h4><span class="fc-hint">Clique para ver</span></div>
+                <div class="fc-back">Planejamento adequado evita retrabalho, que e a maior causa de estouro de orcamento em projetos de software.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="glass glow-orange">
+    <div class="glass-header">
+        <div class="glass-icon orange">&#128203;</div>
+        <div><h2>Gerenciamento de Projetos</h2></div>
+    </div>
+
+    <h3>Antes de comecar: entender o contexto</h3>
+    <ul>
+        <li><strong>Levantar requisitos:</strong> O que o sistema precisa fazer?</li>
+        <li><strong>Definir objetivos:</strong> Qual resultado esperado?</li>
+        <li><strong>Analisar viabilidade:</strong> E possivel tecnicamente e financeiramente?</li>
+        <li><strong>Identificar stakeholders:</strong> Quem sao os interessados?</li>
+    </ul>
+
+    <h3>5 Fases do Projeto</h3>
+    <div class="flow">
+        <div class="flow-box" style="background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.3);color:#f87171;">1. Iniciacao</div>
+        <span class="flow-arrow">&#10132;</span>
+        <div class="flow-box" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.3);color:#fbbf24;">2. Planejamento</div>
+        <span class="flow-arrow">&#10132;</span>
+        <div class="flow-box" style="background:rgba(6,182,212,0.1);border-color:rgba(6,182,212,0.3);color:#22d3ee;">3. Execucao</div>
+        <span class="flow-arrow">&#10132;</span>
+        <div class="flow-box" style="background:rgba(108,92,231,0.1);border-color:rgba(108,92,231,0.3);color:#a78bfa;">4. Monitoramento</div>
+        <span class="flow-arrow">&#10132;</span>
+        <div class="flow-box" style="background:rgba(34,197,94,0.1);border-color:rgba(34,197,94,0.3);color:#4ade80;">5. Encerramento</div>
+    </div>
+
+    <div class="acc" onclick="this.classList.toggle('open')">
+        <div class="acc-head">1. Iniciacao - entender o problema <span class="chevron">&#9660;</span></div>
+        <div class="acc-body"><div class="acc-body-inner"><p>Definir escopo inicial, criar o <strong>Termo de Abertura do Projeto (TAP)</strong>. Justificar por que o projeto deve existir.</p></div></div>
+    </div>
+    <div class="acc" onclick="this.classList.toggle('open')">
+        <div class="acc-head">2. Planejamento - definir como fazer <span class="chevron">&#9660;</span></div>
+        <div class="acc-body"><div class="acc-body-inner"><p>Cronograma, orcamento, equipe, riscos, escopo detalhado. <strong>E a fase mais critica</strong> - planejamento ruim = projeto falho.</p></div></div>
+    </div>
+    <div class="acc" onclick="this.classList.toggle('open')">
+        <div class="acc-head">3. Execucao - desenvolver <span class="chevron">&#9660;</span></div>
+        <div class="acc-body"><div class="acc-body-inner"><p>Desenvolver conforme planejado. Coordenar equipe, distribuir tarefas, garantir comunicacao.</p></div></div>
+    </div>
+    <div class="acc" onclick="this.classList.toggle('open')">
+        <div class="acc-head">4. Monitoramento - acompanhar (paralelo a execucao!) <span class="chevron">&#9660;</span></div>
+        <div class="acc-body"><div class="acc-body-inner"><p>Acompanhar progresso, comparar com planejado, corrigir desvios. Acontece em <strong>PARALELO com a execucao</strong>.</p></div></div>
+    </div>
+    <div class="acc" onclick="this.classList.toggle('open')">
+        <div class="acc-head">5. Encerramento - finalizar <span class="chevron">&#9660;</span></div>
+        <div class="acc-body"><div class="acc-body-inner"><p>Entregar ao cliente, documentar <strong>licoes aprendidas</strong>, encerrar contratos, celebrar!</p></div></div>
+    </div>
+</div>
+
+<div class="glass glow-orange">
+    <div class="glass-header">
+        <div class="glass-icon orange">&#128218;</div>
+        <div><h2>PMBOK</h2></div>
+    </div>
+    <p>Guia de boas praticas do <strong>PMI</strong> (Project Management Institute). Nao e uma metodologia, e um <strong>guia de referencia</strong>.</p>
+
+    <div class="callout warn">
+        <div class="callout-icon">&#9888;</div>
+        <div><strong>Triplice Restricao:</strong> Escopo + Tempo + Custo. Se alterar um, os outros sao afetados. Ex: aumentar escopo sem mudar prazo = custo sobe ou qualidade cai.</div>
+    </div>
+
+    <h3>10 Areas de Conhecimento</h3>
+    <table class="styled-table">
+        <tr><th>Area</th><th>Gerencia</th></tr>
+        <tr><td>Integracao</td><td>Unificar todas as areas</td></tr>
+        <tr><td>Escopo</td><td>O que sera feito (e o que NAO)</td></tr>
+        <tr><td>Cronograma</td><td>Prazos e marcos</td></tr>
+        <tr><td>Custo</td><td>Orcamento</td></tr>
+        <tr><td>Qualidade</td><td>Padroes e verificacao</td></tr>
+        <tr><td>Recursos</td><td>Equipe e materiais</td></tr>
+        <tr><td>Comunicacao</td><td>Fluxo de informacoes</td></tr>
+        <tr><td>Riscos</td><td>Identificar e mitigar</td></tr>
+        <tr><td>Aquisicoes</td><td>Contratos e compras</td></tr>
+        <tr><td>Stakeholders</td><td>Partes interessadas</td></tr>
+    </table>
+</div>
+
+<div class="glass glow-orange">
+    <div class="glass-header">
+        <div class="glass-icon orange">&#128295;</div>
+        <div><h2>Manutencao de Software</h2></div>
+    </div>
+    <p>Apos a entrega, o software precisa de manutencao. <strong>60-80% do custo total</strong> esta na manutencao!</p>
+
+    <h3>5 Tipos de Manutencao</h3>
+    <div class="fc-grid">
+        <div class="fc" onclick="this.classList.toggle('flipped')">
+            <div class="fc-inner">
+                <div class="fc-front" style="border-color:rgba(239,68,68,0.3);"><h4>&#128027; Corretiva</h4><span class="fc-hint">Clique para ver</span></div>
+                <div class="fc-back">Corrigir <strong>bugs/erros</strong> encontrados apos a entrega. Ex: botao nao funciona, calculo errado.</div>
+            </div>
+        </div>
+        <div class="fc" onclick="this.classList.toggle('flipped')">
+            <div class="fc-inner">
+                <div class="fc-front" style="border-color:rgba(6,182,212,0.3);"><h4>&#128260; Adaptativa</h4><span class="fc-hint">Clique para ver</span></div>
+                <div class="fc-back">Adaptar a <strong>mudancas no ambiente</strong>. Ex: novo SO, novo banco, nova legislacao, nova API.</div>
+            </div>
+        </div>
+        <div class="fc" onclick="this.classList.toggle('flipped')">
+            <div class="fc-inner">
+                <div class="fc-front" style="border-color:rgba(34,197,94,0.3);"><h4>&#128640; Evolutiva</h4><span class="fc-hint">Clique para ver</span></div>
+                <div class="fc-back">Adicionar <strong>novas funcionalidades</strong> ou melhorias. Ex: modo escuro, novo relatorio, integracao.</div>
+            </div>
+        </div>
+        <div class="fc" onclick="this.classList.toggle('flipped')">
+            <div class="fc-inner">
+                <div class="fc-front" style="border-color:rgba(245,158,11,0.3);"><h4>&#128302; Preditiva</h4><span class="fc-hint">Clique para ver</span></div>
+                <div class="fc-back">Prevenir problemas futuros. Refatorar codigo, melhorar estrutura. Tambem chamada de <strong>preventiva</strong>.</div>
+            </div>
+        </div>
+        <div class="fc" onclick="this.classList.toggle('flipped')">
+            <div class="fc-inner">
+                <div class="fc-front" style="border-color:rgba(236,72,153,0.3);"><h4>&#128680; Emergencial</h4><span class="fc-hint">Clique para ver</span></div>
+                <div class="fc-back">Corrigir <strong>urgente</strong> um problema critico em producao. Ex: sistema fora do ar, falha de seguranca grave. Hotfix.</div>
+            </div>
+        </div>
+    </div>
+    <div class="mnemonic">
+        <div class="mnemonic-label">Memorize os 5 tipos</div>
+        <div class="mnemonic-text">C-A-E-P-E: Corretiva, Adaptativa, Evolutiva, Preditiva, Emergencial</div>
+    </div>
+</div>
+
+<div class="glass glow-orange">
+    <div class="glass-header">
+        <div class="glass-icon orange">&#128260;</div>
+        <div><h2>Reengenharia</h2></div>
+    </div>
+    <p>Refazer ou melhorar um <strong>sistema antigo (legado)</strong> para torna-lo mais moderno e eficiente. Nao e manutencao simples - e transformacao profunda.</p>
+    <h3>Quando fazer?</h3>
+    <ul>
+        <li>Sistema muito antigo e custoso para manter</li>
+        <li>Tecnologia obsoleta</li>
+        <li>Impossivel adicionar novas funcionalidades</li>
+        <li>Problemas de performance ou seguranca</li>
+    </ul>
+    <h3>Etapas</h3>
+    <div class="flow">
+        <div class="flow-box" style="background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.3);color:#f87171;">Engenharia Reversa<br><small>entender o atual</small></div>
+        <span class="flow-arrow">&#10132;</span>
+        <div class="flow-box" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.3);color:#fbbf24;">Reestruturacao<br><small>reorganizar</small></div>
+        <span class="flow-arrow">&#10132;</span>
+        <div class="flow-box" style="background:rgba(34,197,94,0.1);border-color:rgba(34,197,94,0.3);color:#4ade80;">Engenharia Avante<br><small>reconstruir melhor</small></div>
+    </div>
+</div>
+
+<div class="glass glow-orange">
+    <h2>&#9745; Checklist - Fabrica de Software</h2>
+    <ul class="checklist" data-subj="fs">
+        <li onclick="toggleCk(this)"><span class="ck-box">&#10003;</span> Engenharia de software e crise do software</li>
+        <li onclick="toggleCk(this)"><span class="ck-box">&#10003;</span> 5 fases do gerenciamento de projetos</li>
+        <li onclick="toggleCk(this)"><span class="ck-box">&#10003;</span> PMBOK e Triplice Restricao (Escopo, Tempo, Custo)</li>
+        <li onclick="toggleCk(this)"><span class="ck-box">&#10003;</span> 10 areas de conhecimento do PMBOK</li>
+        <li onclick="toggleCk(this)"><span class="ck-box">&#10003;</span> 5 tipos de manutencao (CAEPE)</li>
+        <li onclick="toggleCk(this)"><span class="ck-box">&#10003;</span> Reengenharia e suas etapas</li>
+    </ul>
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- DESIGN THINKING -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="panel-dt">
+
+<div class="glass glow-pink">
+    <div class="glass-header">
+        <div class="glass-icon pink">&#9733;</div>
+        <div><h2>O que e Design Thinking?</h2></div>
+    </div>
+    <p>Abordagem para resolver problemas de forma <strong>criativa, colaborativa e centrada no usuario</strong>. Nao e metodologia rigida - e uma <strong>mentalidade</strong>.</p>
+
+    <h3>Diferenciais</h3>
+    <table class="styled-table">
+        <tr><th>Tradicional</th><th>Design Thinking</th></tr>
+        <tr><td>Processo linear e rigido</td><td>Iterativo e flexivel</td></tr>
+        <tr><td>Foco na solucao tecnica</td><td>Foco no USUARIO</td></tr>
+        <tr><td>Equipes homogeneas</td><td>Equipes multidisciplinares</td></tr>
+        <tr><td>Planejamento detalhado</td><td>Experimentacao rapida</td></tr>
+        <tr><td>Erro = fracasso</td><td>Erro = aprendizado</td></tr>
+    </table>
+</div>
+
+<div class="glass glow-pink">
+    <div class="glass-header">
+        <div class="glass-icon pink">&#128736;</div>
+        <div><h2>As 5 Etapas</h2></div>
+    </div>
+    <div class="flow">
+        <div class="flow-box" style="background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.3);color:#f87171;">1. Empatizar</div>
+        <span class="flow-arrow">&#8596;</span>
+        <div class="flow-box" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.3);color:#fbbf24;">2. Definir</div>
+        <span class="flow-arrow">&#8596;</span>
+        <div class="flow-box" style="background:rgba(6,182,212,0.1);border-color:rgba(6,182,212,0.3);color:#22d3ee;">3. Idear</div>
+        <span class="flow-arrow">&#8596;</span>
+        <div class="flow-box" style="background:rgba(108,92,231,0.1);border-color:rgba(108,92,231,0.3);color:#a78bfa;">4. Prototipar</div>
+        <span class="flow-arrow">&#8596;</span>
+        <div class="flow-box" style="background:rgba(34,197,94,0.1);border-color:rgba(34,197,94,0.3);color:#4ade80;">5. Testar</div>
+    </div>
+    <div class="callout important">
+        <div class="callout-icon">&#128260;</div>
+        <div>Setas duplas (&#8596;) = processo <strong>iterativo</strong>. Pode voltar a qualquer etapa a qualquer momento!</div>
+    </div>
+
+    <div class="acc" onclick="this.classList.toggle('open')">
+        <div class="acc-head">&#10084; 1. Empatizar - Base de tudo <span class="chevron">&#9660;</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+            <p>Entender profundamente o usuario: <strong>dores, necessidades e desejos</strong>.</p>
+            <h3>Tecnicas</h3>
+            <ul>
+                <li><strong>Entrevistas em profundidade:</strong> Conversar diretamente com usuarios</li>
+                <li><strong>Observacao em campo:</strong> Observar como usam o produto no contexto real</li>
+                <li><strong>Mapa de Empatia:</strong> O que o usuario pensa, sente, ve, ouve, fala, faz</li>
+                <li><strong>Personas:</strong> Personagens ficticios baseados em usuarios reais</li>
+                <li><strong>Jornada do Usuario:</strong> Mapear toda a experiencia passo a passo</li>
+                <li><strong>Shadowing:</strong> Acompanhar o usuario no dia a dia</li>
+            </ul>
+        </div></div>
+    </div>
+    <div class="acc" onclick="this.classList.toggle('open')">
+        <div class="acc-head">&#127919; 2. Definir - Problema claro = meio caminho <span class="chevron">&#9660;</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+            <p>Organizar informacoes e transformar em <strong>problema claro e acionavel</strong>.</p>
+            <h3>Tecnicas</h3>
+            <ul>
+                <li><strong>POV (Point of View):</strong> "[Usuario] precisa de [necessidade] porque [insight]"</li>
+                <li><strong>HMW (How Might We):</strong> "Como poderiamos...?" - perguntas abertas que convidam solucoes</li>
+                <li><strong>Mapa de Afinidades:</strong> Agrupar insights por temas em post-its</li>
+                <li><strong>Diagrama de Causa-Efeito:</strong> Identificar raizes do problema</li>
+            </ul>
+        </div></div>
+    </div>
+    <div class="acc" onclick="this.classList.toggle('open')">
+        <div class="acc-head">&#128161; 3. Idear - Criatividade sem julgamento <span class="chevron">&#9660;</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+            <p>Gerar <strong>muitas ideias</strong>. Quantidade antes de qualidade. <strong>Sem julgamento no inicio!</strong></p>
+            <h3>Tecnicas</h3>
+            <ul>
+                <li><strong>Brainstorming:</strong> Gerar ideias livremente em grupo</li>
+                <li><strong>Brainwriting:</strong> Cada um escreve ideias individualmente, depois compartilha</li>
+                <li><strong>SCAMPER:</strong> Substituir, Combinar, Adaptar, Modificar, Por outro uso, Eliminar, Reverter</li>
+                <li><strong>Crazy 8s:</strong> 8 ideias em 8 minutos (1 por minuto)</li>
+                <li><strong>Mapa Mental:</strong> Organizar ideias visualmente em arvore</li>
+                <li><strong>Analogias:</strong> "Como a natureza resolve isso?" "E se fosse um jogo?"</li>
+            </ul>
+        </div></div>
+    </div>
+    <div class="acc" onclick="this.classList.toggle('open')">
+        <div class="acc-head">&#128295; 4. Prototipar - Errar rapido, aprender rapido <span class="chevron">&#9660;</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+            <p>Criar versoes <strong>simples e rapidas</strong> para testar ideias.</p>
+            <h3>Niveis de Fidelidade</h3>
+            <table class="styled-table">
+                <tr><th>Nivel</th><th>O que e</th><th>Quando usar</th></tr>
+                <tr><td>Baixa</td><td>Rascunho em papel, wireframe</td><td>Inicio - validar conceito</td></tr>
+                <tr><td>Media</td><td>Mockup digital, prototipo clicavel</td><td>Validar fluxos e layout</td></tr>
+                <tr><td>Alta</td><td>Prototipo funcional</td><td>Antes do desenvolvimento final</td></tr>
+            </table>
+            <div class="callout tip">
+                <div class="callout-icon">&#128161;</div>
+                <div><strong>Regra:</strong> Comece SEMPRE com baixa fidelidade. So aumente conforme valida a ideia. Nao gaste tempo polindo algo que pode mudar.</div>
+            </div>
+        </div></div>
+    </div>
+    <div class="acc" onclick="this.classList.toggle('open')">
+        <div class="acc-head">&#128300; 5. Testar - Validar com usuarios reais <span class="chevron">&#9660;</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+            <p>Colocar o prototipo na mao do usuario e <strong>observar</strong>.</p>
+            <h3>Dicas</h3>
+            <ul>
+                <li>NAO explique como usar - observe se o usuario descobre sozinho</li>
+                <li>Anote tudo: o que funcionou e o que nao funcionou</li>
+                <li>Faca perguntas abertas ("O que voce achou?" em vez de "Gostou?")</li>
+                <li>Esteja aberto a <strong>pivotar</strong> (mudar direcao completamente)</li>
+                <li>Itere: volte as etapas anteriores quantas vezes precisar</li>
+            </ul>
+        </div></div>
+    </div>
+</div>
+
+<div class="glass glow-pink">
+    <div class="glass-header">
+        <div class="glass-icon pink">&#127919;</div>
+        <div><h2>Selecao e Priorizacao de Ideias</h2></div>
+    </div>
+
+    <h3>Criterios Principais</h3>
+    <table class="styled-table">
+        <tr><th>Criterio</th><th>Pergunta</th></tr>
+        <tr><td><span class="pill pill-green">Viabilidade</span></td><td>Da pra fazer com os recursos disponiveis?</td></tr>
+        <tr><td><span class="pill pill-cyan">Relevancia</span></td><td>Resolve o problema real do usuario?</td></tr>
+        <tr><td><span class="pill pill-orange">Impacto</span></td><td>Gera resultado positivo significativo?</td></tr>
+        <tr><td><span class="pill pill-pink">Inovacao</span></td><td>E algo novo ou melhor que o existente?</td></tr>
+    </table>
+
+    <h3>Ferramentas</h3>
+    <div class="fc-grid">
+        <div class="fc" onclick="this.classList.toggle('flipped')">
+            <div class="fc-inner">
+                <div class="fc-front"><h4>&#128202; Matriz de Priorizacao</h4><span class="fc-hint">Clique</span></div>
+                <div class="fc-back">2 eixos: Impacto x Viabilidade. Priorize: <strong>alto impacto + alta viabilidade</strong> = "fazer agora".</div>
+            </div>
+        </div>
+        <div class="fc" onclick="this.classList.toggle('flipped')">
+            <div class="fc-inner">
+                <div class="fc-front"><h4>&#128308; Dot Voting</h4><span class="fc-hint">Clique</span></div>
+                <div class="fc-back">Cada pessoa recebe X votos (bolinhas) e distribui nas ideias preferidas. Simples, rapido e democratico.</div>
+            </div>
+        </div>
+        <div class="fc" onclick="this.classList.toggle('flipped')">
+            <div class="fc-inner">
+                <div class="fc-front"><h4>&#9889; Impacto x Esforco</h4><span class="fc-hint">Clique</span></div>
+                <div class="fc-back"><strong>Quick wins:</strong> alto impacto + baixo esforco = fazer primeiro! Evite: baixo impacto + alto esforco.</div>
+            </div>
+        </div>
+        <div class="fc" onclick="this.classList.toggle('flipped')">
+            <div class="fc-inner">
+                <div class="fc-front"><h4>&#10067; 5 Porques</h4><span class="fc-hint">Clique</span></div>
+                <div class="fc-back">Pergunta "por que?" 5 vezes ate a raiz. Ex: "Usuarios desistem" &#8594; "Por que?" &#8594; "Formulario confuso" &#8594; "Por que?" &#8594; ...</div>
+            </div>
+        </div>
+    </div>
+
+    <h3>Problemas na Selecao</h3>
+    <div class="pills">
+        <span class="pill pill-red">Escolher por emocao</span>
+        <span class="pill pill-red">Preferencia pessoal</span>
+        <span class="pill pill-red">Vieses cognitivos (ancoragem)</span>
+        <span class="pill pill-red">Pressao do grupo (groupthink)</span>
+        <span class="pill pill-red">Falta de dados</span>
+    </div>
+</div>
+
+<div class="glass glow-pink">
+    <h2>&#9745; Checklist - Design Thinking</h2>
+    <ul class="checklist" data-subj="dt">
+        <li onclick="toggleCk(this)"><span class="ck-box">&#10003;</span> O que e DT e seus diferenciais vs metodo tradicional</li>
+        <li onclick="toggleCk(this)"><span class="ck-box">&#10003;</span> 5 etapas e suas tecnicas</li>
+        <li onclick="toggleCk(this)"><span class="ck-box">&#10003;</span> Processo iterativo (nao linear)</li>
+        <li onclick="toggleCk(this)"><span class="ck-box">&#10003;</span> Criterios de selecao de ideias (VRII)</li>
+        <li onclick="toggleCk(this)"><span class="ck-box">&#10003;</span> Ferramentas de priorizacao</li>
+        <li onclick="toggleCk(this)"><span class="ck-box">&#10003;</span> Problemas comuns na selecao</li>
+    </ul>
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- FLASHCARDS CAROUSEL -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="panel-flashcards">
+<div class="glass glow-green">
+    <div class="glass-header">
+        <div class="glass-icon green">&#127183;</div>
+        <div><h2>Modo Flashcard</h2><p style="font-size:0.85rem;">Clique no cartao para ver a resposta. Marque se sabia ou nao.</p></div>
+    </div>
+
+    <div class="carousel-filter">
+        <button class="cf-btn active" onclick="filterFC('all',this)">Todas</button>
+        <button class="cf-btn" onclick="filterFC('sd',this)">Sist. Distribuidos</button>
+        <button class="cf-btn" onclick="filterFC('pw',this)">Prog. Web</button>
+        <button class="cf-btn" onclick="filterFC('fs',this)">Fabrica Software</button>
+        <button class="cf-btn" onclick="filterFC('dt',this)">Design Thinking</button>
+    </div>
+
+    <div class="carousel-wrap">
+        <div class="carousel-card" id="carouselCard" onclick="flipCarousel()">
+            <span class="side-label q-label" id="carouselSideLabel">PERGUNTA</span>
+            <h3 id="carouselText">Carregando...</h3>
+        </div>
+        <div class="carousel-controls">
+            <button class="carousel-btn" onclick="prevFC()">&#8592;</button>
+            <span class="carousel-counter" id="fcCounter">1 / 60</span>
+            <button class="carousel-btn" onclick="nextFC()">&#8594;</button>
+        </div>
+        <div class="fc-know-btns">
+            <button class="fc-know-btn no" onclick="markFC(false)">&#10060; Nao sabia</button>
+            <button class="fc-know-btn yes" onclick="markFC(true)">&#9989; Sabia!</button>
+        </div>
+        <div class="fc-score" id="fcScore">Acertos: 0 | Erros: 0</div>
+    </div>
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- QUIZ -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="panel-quiz">
+
+<div class="quiz-result" id="quizResult">
+    <div class="big-score" id="bigScore">0/0</div>
+    <div class="score-label">Questoes respondidas</div>
+    <div class="score-msg" id="scoreMsg"></div>
+    <br>
+    <button class="btn-primary" onclick="resetQuiz()">Reiniciar Quiz</button>
+</div>
+
+<div class="quiz-progress"><div class="quiz-progress-bar" id="quizProgressBar"></div></div>
+
+<div class="quiz-filters">
+    <button class="cf-btn active" onclick="filterQuiz('all',this)">Todas (50+)</button>
+    <button class="cf-btn" onclick="filterQuiz('sd',this)">Sist. Distribuidos</button>
+    <button class="cf-btn" onclick="filterQuiz('pw',this)">Prog. Web</button>
+    <button class="cf-btn" onclick="filterQuiz('fs',this)">Fabrica Software</button>
+    <button class="cf-btn" onclick="filterQuiz('dt',this)">Design Thinking</button>
+</div>
+
+<div id="quizContainer"></div>
+</div>
+
+</div> <!-- end content -->
+
+<button class="to-top" id="toTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">&#8593;</button>
+
+<script>
+// ===== TAB SYSTEM =====
+function openTab(tab) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + tab).classList.add('active');
+    document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add('active');
+    window.scrollTo({ top: 200, behavior: 'smooth' });
+}
+
+// ===== CHECKLIST + PROGRESS =====
+function toggleCk(li) {
+    li.classList.toggle('done');
+    updateProgress();
+    saveState();
+}
+
+function updateProgress() {
+    const total = document.querySelectorAll('.checklist li').length;
+    const done = document.querySelectorAll('.checklist li.done').length;
+    const pct = total ? Math.round(done / total * 100) : 0;
+    document.getElementById('progressPct').textContent = pct + '%';
+    buildProgressRings();
+}
+
+function buildProgressRings() {
+    const subjects = [
+        { key: 'sd', name: 'SD', color: '#a855f7' },
+        { key: 'pw', name: 'PW', color: '#06b6d4' },
+        { key: 'fs', name: 'FS', color: '#f59e0b' },
+        { key: 'dt', name: 'DT', color: '#ec4899' }
+    ];
+    const container = document.getElementById('progressRings');
+    container.innerHTML = '';
+    subjects.forEach(s => {
+        const items = document.querySelectorAll(`.checklist[data-subj="${s.key}"] li`);
+        const done = document.querySelectorAll(`.checklist[data-subj="${s.key}"] li.done`);
+        const pct = items.length ? done.length / items.length : 0;
+        const r = 24, c = 2 * Math.PI * r;
+        const offset = c - pct * c;
+        container.innerHTML += `
+            <div class="progress-ring-wrap">
+                <svg class="progress-ring" width="58" height="58">
+                    <circle class="bg" cx="29" cy="29" r="${r}"/>
+                    <circle class="fg" cx="29" cy="29" r="${r}" stroke="${s.color}" stroke-dasharray="${c}" stroke-dashoffset="${offset}"/>
+                </svg>
+                <span>${s.name} ${Math.round(pct*100)}%</span>
+            </div>`;
+    });
+}
+
+// ===== SAVE/LOAD =====
+function saveState() {
+    const checked = [];
+    document.querySelectorAll('.checklist li.done').forEach((li, i) => checked.push(i));
+    localStorage.setItem('studyhub_checked', JSON.stringify(checked));
+}
+function loadState() {
+    const data = localStorage.getItem('studyhub_checked');
+    if (data) {
+        const checked = JSON.parse(data);
+        const items = document.querySelectorAll('.checklist li');
+        checked.forEach(i => { if (items[i]) items[i].classList.add('done'); });
+    }
+    updateProgress();
+}
+
+// ===== SCROLL TOP =====
+window.addEventListener('scroll', () => {
+    document.getElementById('toTop').classList.toggle('show', window.scrollY > 500);
+});
+
+// ===== FLASHCARD DATA =====
+const allFlashcards = [
+    // SD
+    {s:'sd',q:'O que e um sistema distribuido?',a:'Colecao de computadores autonomos que se comunicam pela rede e se apresentam como um sistema unico (Tanenbaum).'},
+    {s:'sd',q:'Quais as 5 caracteristicas de SD?',a:'Descentralizacao, Autonomia, Escalabilidade, Tolerancia a falhas, Transparencia (DAETT).'},
+    {s:'sd',q:'O que e o Teorema CAP?',a:'So se pode garantir 2 de 3: Consistencia, Disponibilidade (Availability) e Tolerancia a Particao.'},
+    {s:'sd',q:'O que e transparencia em SD?',a:'O usuario nao percebe a complexidade. Tipos: acesso, localizacao, migracao, replicacao, concorrencia, falha.'},
+    {s:'sd',q:'Escalabilidade horizontal vs vertical?',a:'Horizontal: mais maquinas. Vertical: maquina mais potente. Em SD, horizontal e a preferida.'},
+    {s:'sd',q:'O que e consistencia eventual?',a:'Os dados eventualmente ficam iguais em todos os nos, mas pode haver inconsistencia temporaria. Usado em DynamoDB, Cassandra.'},
+    {s:'sd',q:'Qual a evolucao: Monolito > ? > ?',a:'Monolito > SOA (servicos grandes) > Microsservicos (servicos pequenos e independentes).'},
+    {s:'sd',q:'O que faz um API Gateway?',a:'Ponto de entrada unico para requisicoes. Faz roteamento, autenticacao, rate limiting.'},
+    {s:'sd',q:'O que e Circuit Breaker?',a:'Evita falhas em cadeia. Se um servico falha muitas vezes, para de chamar. Estados: Fechado, Aberto, Semi-aberto.'},
+    {s:'sd',q:'O que e Service Discovery?',a:'Servicos se registram e se encontram dinamicamente. Ferramentas: Consul, Eureka, Zookeeper.'},
+    {s:'sd',q:'Docker vs Kubernetes?',a:'Docker cria/empacota containers. Kubernetes orquestra (gerencia e escala) os containers automaticamente.'},
+    {s:'sd',q:'O que e DDD?',a:'Domain-Driven Design: separar servicos por dominio de negocio. Cada microsservico cuida de um dominio.'},
+    {s:'sd',q:'O que e Edge Computing?',a:'Processamento perto do usuario, reduzindo latencia. Usado em IoT, carros autonomos, streaming.'},
+    {s:'sd',q:'Tipos de falha em SD?',a:'Crash (para), Omissao (nao responde), Bizantina (comportamento errado/malicioso). Bizantina e a mais dificil.'},
+    {s:'sd',q:'O que e SAGA Pattern?',a:'Gerencia transacoes distribuidas. Cada servico faz transacao local. Se falhar, executa compensacao (rollback).'},
+    // PW
+    {s:'pw',q:'O que e HTTP?',a:'Protocolo de comunicacao entre cliente (browser) e servidor. Request/Response. HTTPS = versao segura com SSL/TLS.'},
+    {s:'pw',q:'Metodo GET vs POST?',a:'GET: busca dados, sem corpo, idempotente. POST: envia dados, com corpo, nao idempotente.'},
+    {s:'pw',q:'Quais as 3 camadas da arquitetura web?',a:'Apresentacao (front-end/UI), Logica (back-end/regras), Dados (banco de dados).'},
+    {s:'pw',q:'Site vs Aplicacao Web?',a:'Site: informativo, estatico. Aplicacao: interativa, dinamica (login, CRUD, sistema).'},
+    {s:'pw',q:'HTML e linguagem de que?',a:'MARCACAO (markup), NAO de programacao. Define estrutura da pagina com tags.'},
+    {s:'pw',q:'O que e uma tag semantica?',a:'Tag com significado (header, nav, main, section, article, footer). Melhora SEO e acessibilidade.'},
+    {s:'pw',q:'O que e CSS?',a:'Cascading Style Sheets. Estiliza o HTML (cores, fontes, layout). Separa conteudo de aparencia.'},
+    {s:'pw',q:'Seletores CSS: tag, .classe, #id?',a:'tag: seleciona todas as tags. .classe: seleciona por atributo class (reutilizavel). #id: seleciona por atributo id (unico).'},
+    {s:'pw',q:'Box Model de fora pra dentro?',a:'Margin (externo) > Border (borda) > Padding (interno) > Conteudo.'},
+    {s:'pw',q:'Codigo HTTP 404 significa?',a:'Not Found - pagina/recurso nao encontrado. 200=OK, 500=erro servidor, 301=redirecionamento.'},
+    {s:'pw',q:'O que e display: flex?',a:'Flexbox: layout moderno para alinhar e distribuir elementos. justify-content (horizontal), align-items (vertical).'},
+    {s:'pw',q:'CSS inline vs externo?',a:'Inline: style="" na tag (maior prioridade, nao recomendado). Externo: arquivo .css com link (recomendado, reutilizavel).'},
+    {s:'pw',q:'DOCTYPE html serve pra que?',a:'Declarar que o documento e HTML5. Deve ser a primeira linha. Ajuda o browser a renderizar corretamente.'},
+    {s:'pw',q:'Tag <a> serve para?',a:'Criar links/ancoras. Atributo href define o destino. Ex: <a href="url">Texto</a>.'},
+    {s:'pw',q:'Idempotente significa?',a:'Mesma requisicao feita varias vezes produz o mesmo resultado. GET, PUT, DELETE sao idempotentes. POST nao.'},
+    // FS
+    {s:'fs',q:'O que causou a crise do software?',a:'Projetos atrasavam, estouravam orcamento e tinham muitos bugs. Decada 60-70. Motivou a engenharia de software.'},
+    {s:'fs',q:'Quais as 5 fases do gerenciamento de projetos?',a:'Iniciacao, Planejamento, Execucao, Monitoramento, Encerramento.'},
+    {s:'fs',q:'Triplice Restricao do PMBOK?',a:'Escopo + Tempo + Custo. Alterar um afeta os outros.'},
+    {s:'fs',q:'O que e o PMBOK?',a:'Guia de boas praticas do PMI para gerenciamento de projetos. NAO e metodologia, e guia de referencia.'},
+    {s:'fs',q:'Manutencao CORRETIVA e?',a:'Corrigir bugs/erros apos a entrega. Ex: botao nao funciona.'},
+    {s:'fs',q:'Manutencao ADAPTATIVA e?',a:'Adaptar a mudancas no ambiente. Ex: novo SO, nova legislacao, novo banco.'},
+    {s:'fs',q:'Manutencao EVOLUTIVA e?',a:'Adicionar novas funcionalidades/melhorias. Ex: modo escuro, novo relatorio.'},
+    {s:'fs',q:'Manutencao PREDITIVA e?',a:'Prevenir problemas futuros. Refatorar codigo, melhorar estrutura. Tambem = preventiva.'},
+    {s:'fs',q:'Manutencao EMERGENCIAL e?',a:'Corrigir urgente problema critico em producao. Ex: sistema fora do ar, falha de seguranca. Hotfix.'},
+    {s:'fs',q:'O que e reengenharia?',a:'Refazer/melhorar sistema antigo (legado). Etapas: Engenharia Reversa > Reestruturacao > Engenharia Avante.'},
+    {s:'fs',q:'Qual fase acontece paralelo a execucao?',a:'Monitoramento - acompanha progresso e corrige desvios enquanto a execucao acontece.'},
+    {s:'fs',q:'Stakeholders sao?',a:'Todas as partes interessadas no projeto: cliente, usuario, equipe, patrocinador, fornecedores.'},
+    {s:'fs',q:'TAP e?',a:'Termo de Abertura do Projeto. Documento que autoriza formalmente o projeto. Criado na fase de Iniciacao.'},
+    {s:'fs',q:'Quanto do custo total esta na manutencao?',a:'60-80% do custo total do ciclo de vida do software esta na manutencao, nao no desenvolvimento.'},
+    {s:'fs',q:'Quais as 10 areas do PMBOK? (cite 5)',a:'Integracao, Escopo, Cronograma, Custo, Qualidade, Recursos, Comunicacao, Riscos, Aquisicoes, Stakeholders.'},
+    // DT
+    {s:'dt',q:'O que e Design Thinking?',a:'Abordagem criativa, colaborativa e centrada no usuario para resolver problemas. Iterativa e flexivel.'},
+    {s:'dt',q:'Quais as 5 etapas do DT?',a:'Empatizar, Definir, Idear, Prototipar, Testar. Processo iterativo (nao linear).'},
+    {s:'dt',q:'O que e empatia no DT?',a:'Entender profundamente o usuario: suas dores, necessidades e desejos. Base de todo o processo.'},
+    {s:'dt',q:'O que e HMW (How Might We)?',a:'Tecnica da etapa Definir. Transforma problemas em perguntas abertas: "Como poderiamos...?"'},
+    {s:'dt',q:'Na ideacao, o que vem primeiro?',a:'Quantidade antes de qualidade. Gerar muitas ideias SEM julgamento. Filtrar depois.'},
+    {s:'dt',q:'O que e Dot Voting?',a:'Cada membro recebe X votos (bolinhas) e distribui nas ideias preferidas. Simples e democratico.'},
+    {s:'dt',q:'Matriz Impacto x Esforco prioriza?',a:'Quick wins: alto impacto + baixo esforco = fazer primeiro! Evitar: baixo impacto + alto esforco.'},
+    {s:'dt',q:'5 Porques serve pra que?',a:'Ir ate a raiz do problema. Perguntar "por que?" 5 vezes ate achar a causa real.'},
+    {s:'dt',q:'Prototipar: qual nivel comecar?',a:'SEMPRE baixa fidelidade (papel, rascunho). So aumentar conforme valida. Nao polir o que pode mudar.'},
+    {s:'dt',q:'O que e pivotar?',a:'Mudar de direcao completamente apos feedback dos testes. E saudavel e esperado no DT.'},
+    {s:'dt',q:'O que e Mapa de Empatia?',a:'Ferramenta visual que organiza o que o usuario pensa, sente, ve, ouve, fala e faz.'},
+    {s:'dt',q:'Vieses na selecao de ideias?',a:'Emocao, preferencia pessoal, ancoragem (primeira ideia), pressao do grupo (groupthink), falta de dados.'},
+    {s:'dt',q:'SCAMPER e?',a:'Tecnica de ideacao: Substituir, Combinar, Adaptar, Modificar, Por outro uso, Eliminar, Reverter.'},
+    {s:'dt',q:'Criterios de selecao de ideias?',a:'Viabilidade (da pra fazer?), Relevancia (resolve?), Impacto (resultado positivo?), Inovacao (e novo?).'},
+    {s:'dt',q:'DT e linear ou iterativo?',a:'ITERATIVO. As etapas podem se sobrepor, repetir, e nao precisam seguir ordem fixa. Setas duplas!'}
+];
+
+let fcList = [...allFlashcards], fcIdx = 0, fcFlipped = false, fcRight = 0, fcWrong = 0;
+
+function filterFC(f, btn) {
+    document.querySelectorAll('.carousel-filter .cf-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    fcList = f === 'all' ? [...allFlashcards] : allFlashcards.filter(c=>c.s===f);
+    // shuffle
+    for (let i = fcList.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [fcList[i],fcList[j]]=[fcList[j],fcList[i]]; }
+    fcIdx = 0; fcFlipped = false; fcRight = 0; fcWrong = 0;
+    renderCarousel();
+}
+
+function renderCarousel() {
+    if (!fcList.length) return;
+    const c = fcList[fcIdx];
+    const card = document.getElementById('carouselCard');
+    const label = document.getElementById('carouselSideLabel');
+    document.getElementById('carouselText').textContent = fcFlipped ? c.a : c.q;
+    label.textContent = fcFlipped ? 'RESPOSTA' : 'PERGUNTA';
+    label.className = 'side-label ' + (fcFlipped ? 'a-label' : 'q-label');
+    card.style.borderColor = fcFlipped ? 'rgba(16,185,129,0.3)' : 'var(--border)';
+    document.getElementById('fcCounter').textContent = `${fcIdx+1} / ${fcList.length}`;
+    document.getElementById('fcScore').textContent = `Acertos: ${fcRight} | Erros: ${fcWrong}`;
+}
+
+function flipCarousel() { fcFlipped = !fcFlipped; renderCarousel(); }
+function nextFC() { if (fcIdx < fcList.length-1) { fcIdx++; fcFlipped=false; renderCarousel(); } }
+function prevFC() { if (fcIdx > 0) { fcIdx--; fcFlipped=false; renderCarousel(); } }
+function markFC(knew) {
+    if (knew) fcRight++; else fcWrong++;
+    if (fcIdx < fcList.length-1) { fcIdx++; fcFlipped=false; }
+    renderCarousel();
+}
+
+// ===== QUIZ DATA =====
+const quizData = [
+    // SD
+    {s:'sd',n:'Sistemas Distribuidos',q:'Qual e a principal caracteristica de um sistema distribuido?',
+     o:['Ter um unico servidor potente','Varios computadores independentes comunicando pela rede','Usar apenas um banco de dados','Rodar apenas localmente'],c:1,
+     e:'Sistemas distribuidos = varios computadores autonomos comunicando pela rede para funcionar como um sistema unico.'},
+    {s:'sd',n:'Sistemas Distribuidos',q:'O Teorema CAP afirma que so se pode garantir simultaneamente:',
+     o:['Custo, Agilidade, Performance','2 de 3: Consistencia, Disponibilidade, Tolerancia a Particao','Todas as propriedades','Seguranca, Velocidade, Escala'],c:1,
+     e:'Teorema CAP (Brewer): em SD, so 2 de 3 - Consistency, Availability, Partition Tolerance.'},
+    {s:'sd',n:'Sistemas Distribuidos',q:'Qual a evolucao correta das arquiteturas?',
+     o:['Microsservicos > SOA > Monolito','SOA > Monolito > Microsservicos','Monolito > SOA > Microsservicos','Microsservicos > Monolito > SOA'],c:2,
+     e:'Monolito (tudo junto) > SOA (servicos grandes) > Microsservicos (servicos pequenos independentes).'},
+    {s:'sd',n:'Sistemas Distribuidos',q:'O que faz um Circuit Breaker?',
+     o:['Conecta servicos em cadeia','Evita falhas em cadeia parando chamadas a servicos com problema','Cria instancias','Faz backup'],c:1,
+     e:'Circuit Breaker "abre" quando servico falha muito, impedindo novas chamadas e evitando cascata de falhas.'},
+    {s:'sd',n:'Sistemas Distribuidos',q:'Docker e para que? E Kubernetes?',
+     o:['Docker orquestra, K8s cria containers','Docker cria containers, K8s os gerencia e escala','Ambos fazem a mesma coisa','Docker e linguagem, K8s e banco'],c:1,
+     e:'Docker empacota servicos em containers. Kubernetes orquestra (gerencia, escala, reinicia) esses containers.'},
+    {s:'sd',n:'Sistemas Distribuidos',q:'O que significa transparencia em SD?',
+     o:['Codigo aberto','Usuario nao percebe a complexidade do sistema','Dados visiveis','Sistema rapido'],c:1,
+     e:'Transparencia = usuario interage como se fosse um unico sistema. Tipos: acesso, localizacao, migracao, replicacao, etc.'},
+    {s:'sd',n:'Sistemas Distribuidos',q:'Qual NAO e boa pratica de microsservicos?',
+     o:['DDD','Compartilhar mesmo banco entre todos','Baixo acoplamento','CI/CD'],c:1,
+     e:'Database per Service: cada microsservico deve ter SEU banco. Compartilhar = acoplamento forte.'},
+    {s:'sd',n:'Sistemas Distribuidos',q:'O que e Edge Computing?',
+     o:['Computacao no data center principal','Processamento perto do usuario','Um banco de dados','Um framework'],c:1,
+     e:'Edge Computing processa dados perto do usuario final, reduzindo latencia. Usado em IoT, streaming, gaming.'},
+    {s:'sd',n:'Sistemas Distribuidos',q:'Consistencia EVENTUAL significa:',
+     o:['Dados nunca ficam iguais','Dados sempre iguais instantaneamente','Dados eventualmente ficam iguais (pode ter inconsistencia temporaria)','Dados sao deletados eventualmente'],c:2,
+     e:'Consistencia eventual: apos um tempo, todos os nos terao o mesmo valor. Usado em Cassandra, DynamoDB.'},
+    {s:'sd',n:'Sistemas Distribuidos',q:'O que e o SAGA Pattern?',
+     o:['Padrao de interface','Gerencia transacoes distribuidas com compensacao','Tipo de banco de dados','Protocolo de rede'],c:1,
+     e:'SAGA gerencia transacoes distribuidas. Cada servico faz transacao local. Se falhar, executa compensacao (rollback).'},
+    {s:'sd',n:'Sistemas Distribuidos',q:'Qual tipo de falha e a mais dificil de tratar?',
+     o:['Crash','Omissao','Bizantina','Timeout'],c:2,
+     e:'Falha Bizantina: no se comporta de forma errada/maliciosa. Mais dificil porque pode enviar dados incorretos.'},
+    {s:'sd',n:'Sistemas Distribuidos',q:'Escalabilidade HORIZONTAL significa:',
+     o:['Comprar maquina mais potente','Adicionar mais maquinas ao sistema','Aumentar a RAM','Trocar o processador'],c:1,
+     e:'Horizontal = mais maquinas. Vertical = maquina mais potente. Em SD, horizontal e preferida.'},
+    // PW
+    {s:'pw',n:'Programacao Web',q:'Na arquitetura em 3 camadas, as regras de negocio ficam na camada:',
+     o:['Apresentacao (Front)','Logica (Back-end)','Dados (Banco)','Interface'],c:1,
+     e:'Camada Logica (Back-end) = regras de negocio. Front = interface visual. Dados = armazenamento.'},
+    {s:'pw',n:'Programacao Web',q:'HTML e linguagem de:',
+     o:['Programacao','Marcacao','Estilo','Script'],c:1,
+     e:'HTML = HyperText Markup Language. Linguagem de MARCACAO, nao de programacao.'},
+    {s:'pw',n:'Programacao Web',q:'Seletor CSS .nome seleciona por:',
+     o:['ID','Tag','Classe','Atributo'],c:2,
+     e:'Ponto (.) = classe. Hashtag (#) = ID. Sem prefixo = tag.'},
+    {s:'pw',n:'Programacao Web',q:'Box Model de fora pra dentro:',
+     o:['Padding > Border > Margin > Conteudo','Margin > Border > Padding > Conteudo','Conteudo > Padding > Border > Margin','Border > Margin > Padding > Conteudo'],c:1,
+     e:'Margin (externo) > Border (borda) > Padding (interno) > Conteudo.'},
+    {s:'pw',n:'Programacao Web',q:'Metodo HTTP para ENVIAR dados:',
+     o:['GET','POST','DELETE','HEAD'],c:1,
+     e:'POST = enviar/criar dados. GET = buscar. DELETE = remover. PUT/PATCH = atualizar.'},
+    {s:'pw',n:'Programacao Web',q:'Tag semantica para conteudo principal:',
+     o:['<div>','<section>','<main>','<article>'],c:2,
+     e:'<main> = conteudo principal (unico). <div> e generico. <section> = secao. <article> = conteudo independente.'},
+    {s:'pw',n:'Programacao Web',q:'Diferenca site vs aplicacao web:',
+     o:['Site usa HTML e app nao','Site e informativo, app e interativa','Nao ha diferenca','App nao usa servidor'],c:1,
+     e:'Site = informativo/estatico. App web = interativa/dinamica (login, CRUD, sistema).'},
+    {s:'pw',n:'Programacao Web',q:'CSS externo e recomendado porque:',
+     o:['Tem maior prioridade','Permite reutilizacao, organizacao e cache','E mais facil de escrever','Nao precisa de HTML'],c:1,
+     e:'CSS externo (.css com <link>) = reutilizavel entre paginas, organizacao melhor, e navegador faz cache.'},
+    {s:'pw',n:'Programacao Web',q:'Codigo HTTP 404 significa:',
+     o:['OK','Erro no servidor','Nao encontrado','Redirecionamento'],c:2,
+     e:'404 = Not Found. 200 = OK. 500 = Server Error. 301 = Redirect.'},
+    {s:'pw',n:'Programacao Web',q:'Idempotente significa:',
+     o:['Executa apenas uma vez','Mesma requisicao varias vezes = mesmo resultado','Nao retorna dados','Requer autenticacao'],c:1,
+     e:'Idempotente: repetir a mesma operacao produz o mesmo resultado. GET, PUT, DELETE sao. POST nao e.'},
+    {s:'pw',n:'Programacao Web',q:'HTTPS se diferencia do HTTP por:',
+     o:['Ser mais rapido','Usar criptografia SSL/TLS','Nao precisar de servidor','Ser gratuito'],c:1,
+     e:'HTTPS = HTTP + SSL/TLS (criptografia). Protege dados em transito. O "S" = Secure.'},
+    {s:'pw',n:'Programacao Web',q:'display: flex serve para:',
+     o:['Esconder elementos','Layout: alinhar e distribuir elementos','Criar animacoes','Mudar fontes'],c:1,
+     e:'Flexbox (display: flex) e layout moderno. justify-content (horizontal), align-items (vertical), gap (espaco).'},
+    // FS
+    {s:'fs',n:'Fabrica de Software',q:'O que motivou a engenharia de software?',
+     o:['A internet','A crise do software (atrasos, custos, bugs)','A IA','Smartphones'],c:1,
+     e:'Crise do Software (60-70): projetos atrasavam, estouravam orcamento e tinham muitos bugs.'},
+    {s:'fs',n:'Fabrica de Software',q:'5 fases do gerenciamento de projetos:',
+     o:['Planejar, Desenvolver, Testar, Entregar, Manter','Iniciacao, Planejamento, Execucao, Monitoramento, Encerramento','Idear, Prototipar, Testar, Corrigir, Publicar','Analisar, Projetar, Implementar, Testar, Implantar'],c:1,
+     e:'As 5 fases: Iniciacao, Planejamento, Execucao, Monitoramento (paralelo a execucao), Encerramento.'},
+    {s:'fs',n:'Fabrica de Software',q:'Triplice Restricao:',
+     o:['Qualidade, Equipe, Tecnologia','Escopo, Tempo, Custo','Seguranca, Velocidade, Confiabilidade','Design, Codigo, Teste'],c:1,
+     e:'Escopo + Tempo + Custo. Alterar um afeta os outros.'},
+    {s:'fs',n:'Fabrica de Software',q:'Manutencao que corrige bugs:',
+     o:['Adaptativa','Evolutiva','Corretiva','Preditiva'],c:2,
+     e:'Corretiva = bugs. Adaptativa = mudancas ambiente. Evolutiva = novas features. Preditiva = prevenir.'},
+    {s:'fs',n:'Fabrica de Software',q:'Manutencao ADAPTATIVA serve para:',
+     o:['Corrigir bugs urgentes','Adaptar a mudancas no ambiente','Adicionar features','Prevenir problemas'],c:1,
+     e:'Adaptativa = adaptar a mudancas externas (novo SO, nova lei, nova API). Nao corrige bugs nem adiciona features.'},
+    {s:'fs',n:'Fabrica de Software',q:'Reengenharia de software e:',
+     o:['Criar do zero','Refazer/melhorar sistema antigo','Testar','Documentar'],c:1,
+     e:'Reengenharia = transformar sistema legado. Etapas: Eng. Reversa > Reestruturacao > Eng. Avante.'},
+    {s:'fs',n:'Fabrica de Software',q:'PMBOK e:',
+     o:['Linguagem','Framework agil','Guia de boas praticas para gerenciamento de projetos','Banco de dados'],c:2,
+     e:'PMBOK = guia do PMI com boas praticas. NAO e metodologia, e guia de referencia.'},
+    {s:'fs',n:'Fabrica de Software',q:'Qual fase e paralela a execucao?',
+     o:['Iniciacao','Planejamento','Monitoramento','Encerramento'],c:2,
+     e:'Monitoramento acontece PARALELO a Execucao. Acompanha progresso e corrige desvios.'},
+    {s:'fs',n:'Fabrica de Software',q:'Quanto do custo total esta na manutencao?',
+     o:['10-20%','30-40%','60-80%','90-100%'],c:2,
+     e:'60-80% do custo total do ciclo de vida esta na manutencao, nao no desenvolvimento inicial.'},
+    {s:'fs',n:'Fabrica de Software',q:'TAP (Termo de Abertura) e criado na fase:',
+     o:['Planejamento','Execucao','Iniciacao','Encerramento'],c:2,
+     e:'O TAP e criado na Iniciacao. Autoriza formalmente o inicio do projeto.'},
+    {s:'fs',n:'Fabrica de Software',q:'Manutencao PREDITIVA tambem e chamada de:',
+     o:['Corretiva','Emergencial','Preventiva','Evolutiva'],c:2,
+     e:'Preditiva = Preventiva. Antecipa problemas futuros. Ex: refatorar codigo antes que se torne impossivel manter.'},
+    {s:'fs',n:'Fabrica de Software',q:'Licoes aprendidas sao documentadas na fase:',
+     o:['Iniciacao','Planejamento','Execucao','Encerramento'],c:3,
+     e:'No Encerramento: entregar ao cliente, documentar licoes aprendidas, encerrar contratos.'},
+    // DT
+    {s:'dt',n:'Design Thinking',q:'Primeira etapa do Design Thinking:',
+     o:['Definir','Idear','Empatizar','Prototipar'],c:2,
+     e:'Empatizar = base de tudo. Entender o usuario antes de resolver o problema.'},
+    {s:'dt',n:'Design Thinking',q:'DT e um processo:',
+     o:['Linear e rigido','Iterativo e flexivel','Matematico','Automatizado'],c:1,
+     e:'Iterativo (vai e volta) e flexivel (nao precisa seguir ordem fixa). NAO e linear.'},
+    {s:'dt',n:'Design Thinking',q:'Na ideacao, o mais importante e:',
+     o:['Julgar cada ideia imediatamente','Gerar muitas ideias sem julgamento','Escolher a primeira boa','Prototipar detalhado'],c:1,
+     e:'Quantidade antes de qualidade. Sem julgamento! Depois se filtra.'},
+    {s:'dt',n:'Design Thinking',q:'Qual ferramenta prioriza alto impacto + baixo esforco?',
+     o:['Dot Voting','Brainstorming','Matriz Impacto x Esforco','5 Porques'],c:2,
+     e:'Impacto x Esforco prioriza "quick wins": alto impacto + baixo esforco = fazer primeiro!'},
+    {s:'dt',n:'Design Thinking',q:'Principal foco do DT:',
+     o:['Tecnologia','Lucro','O usuario (pessoas)','Velocidade'],c:2,
+     e:'DT e centrado no USUARIO. Tudo comeca entendendo dores, necessidades e desejos das pessoas.'},
+    {s:'dt',n:'Design Thinking',q:'Problema na selecao de ideias:',
+     o:['Ter muitas ideias','Vieses cognitivos e preferencia pessoal','Usar prototipos','Fazer brainstorming'],c:1,
+     e:'Vieses (ancoragem, groupthink), emocao e preferencia pessoal prejudicam selecao objetiva.'},
+    {s:'dt',n:'Design Thinking',q:'Na prototipacao, a regra e:',
+     o:['Fazer produto final perfeito','Errar rapido para aprender rapido','Nao mostrar para ninguem','Gastar tempo no visual'],c:1,
+     e:'Prototipos rapidos e simples. Errar barato e aprender. Comecar com baixa fidelidade.'},
+    {s:'dt',n:'Design Thinking',q:'HMW (How Might We) e:',
+     o:['Linguagem de programacao','Ferramenta de votacao','Transformar problemas em perguntas abertas','Um prototipo'],c:2,
+     e:'HMW = "Como poderiamos...?". Transforma problemas em perguntas que convidam solucoes criativas. Etapa Definir.'},
+    {s:'dt',n:'Design Thinking',q:'Mapa de Empatia organiza:',
+     o:['Codigo do sistema','O que o usuario pensa, sente, ve, ouve, fala e faz','Cronograma do projeto','Custos'],c:1,
+     e:'Mapa de Empatia = ferramenta visual para entender o usuario em 6 dimensoes.'},
+    {s:'dt',n:'Design Thinking',q:'SCAMPER e uma tecnica de:',
+     o:['Teste','Empatia','Ideacao','Priorizacao'],c:2,
+     e:'SCAMPER = tecnica de ideacao. Substituir, Combinar, Adaptar, Modificar, Por outro uso, Eliminar, Reverter.'},
+    {s:'dt',n:'Design Thinking',q:'Pivotar significa:',
+     o:['Desistir do projeto','Mudar de direcao apos feedback','Copiar concorrente','Acelerar o prazo'],c:1,
+     e:'Pivotar = mudar de direcao (parcial ou totalmente) apos aprender com testes. E saudavel no DT.'},
+    {s:'dt',n:'Design Thinking',q:'Prototipos de BAIXA fidelidade sao:',
+     o:['Apps funcionais','Rascunhos em papel, wireframes','Sites completos','Bancos de dados'],c:1,
+     e:'Baixa fidelidade: rascunhos, wireframes, storyboards. Rapidos e baratos. SEMPRE comece por aqui.'}
+];
+
+let quizScore = 0, quizAnswered = 0, quizTotal = 0;
+
+function renderQuiz(filter='all') {
+    const container = document.getElementById('quizContainer');
+    container.innerHTML = '';
+    const list = filter === 'all' ? [...quizData] : quizData.filter(q=>q.s===filter);
+    quizTotal = list.length;
+    quizScore = 0; quizAnswered = 0;
+    updateQuizUI();
+
+    // shuffle
+    for (let i = list.length-1; i>0; i--) { const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]; }
+
+    const colors = {sd:'rgba(168,85,247,0.15)',pw:'rgba(6,182,212,0.15)',fs:'rgba(245,158,11,0.15)',dt:'rgba(236,72,153,0.15)'};
+    const bcolors = {sd:'#a855f7',pw:'#06b6d4',fs:'#f59e0b',dt:'#ec4899'};
+
+    list.forEach((q, idx) => {
+        const div = document.createElement('div');
+        div.className = 'quiz-card';
+        div.innerHTML = `
+            <div class="q-num">Questao ${idx+1} de ${list.length}</div>
+            <span class="q-subject" style="background:${colors[q.s]};color:${bcolors[q.s]}">${q.n}</span>
+            <h3>${q.q}</h3>
+            <div class="q-opts" data-answered="false">
+                ${q.o.map((opt,i) => `<button class="quiz-opt" onclick="answer(this,${i},${q.c})"><span class="opt-letter">${'ABCD'[i]}</span>${opt}</button>`).join('')}
+            </div>
+            <div class="quiz-exp">${q.e}</div>
+        `;
+        container.appendChild(div);
+    });
+}
+
+function answer(btn, sel, correct) {
+    const parent = btn.parentElement;
+    if (parent.dataset.answered === 'true') return;
+    parent.dataset.answered = 'true';
+    const btns = parent.querySelectorAll('.quiz-opt');
+    btns.forEach((b,i) => {
+        b.classList.add('disabled');
+        if (i === correct) b.classList.add('correct');
+        if (i === sel && i !== correct) b.classList.add('wrong');
+    });
+    quizAnswered++;
+    if (sel === correct) quizScore++;
+    updateQuizUI();
+    const exp = btn.closest('.quiz-card').querySelector('.quiz-exp');
+    exp.classList.add('show', sel===correct ? 'ok' : 'fail');
+    exp.innerHTML = `<span class="quiz-exp-icon">${sel===correct?'&#9989;':'&#10060;'}</span><span>${exp.textContent}</span>`;
+}
+
+function updateQuizUI() {
+    document.getElementById('bigScore').textContent = `${quizScore}/${quizAnswered}`;
+    const pct = quizTotal ? (quizAnswered/quizTotal*100) : 0;
+    document.getElementById('quizProgressBar').style.width = pct+'%';
+    let msg = '';
+    if (quizAnswered > 0) {
+        const ratio = quizScore/quizAnswered;
+        if (ratio >= 0.9) msg = '&#128293; Excelente! Voce esta pronto!';
+        else if (ratio >= 0.7) msg = '&#128170; Muito bom! Continue assim!';
+        else if (ratio >= 0.5) msg = '&#128214; Bom, mas revise os erros!';
+        else msg = '&#128218; Precisa revisar mais. Volte aos resumos!';
+    }
+    document.getElementById('scoreMsg').innerHTML = msg;
+}
+
+function resetQuiz() {
+    const active = document.querySelector('.quiz-filters .cf-btn.active');
+    const f = active?.textContent.includes('Todas') ? 'all' : active?.textContent.includes('Dist') ? 'sd' : active?.textContent.includes('Web') ? 'pw' : active?.textContent.includes('Fabrica') ? 'fs' : 'dt';
+    renderQuiz(f);
+}
+
+function filterQuiz(f, btn) {
+    document.querySelectorAll('.quiz-filters .cf-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    renderQuiz(f);
+}
+
+// ===== INIT =====
+renderQuiz();
+filterFC('all', document.querySelector('.carousel-filter .cf-btn'));
+loadState();
+</script>
+
+</body>
+</html>
